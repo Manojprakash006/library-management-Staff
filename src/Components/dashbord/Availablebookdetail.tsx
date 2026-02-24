@@ -7,11 +7,11 @@ type Props = {
 
 const AvailableBookDetails: React.FC<Props> = ({ onClose }) => {
   return (
-    <div
-      className="fixed  inset-0 bg-black/30 flex flex-wrap justify-center items-center "
-      style={{ fontFamily: FONT.f1 }} >
-      <div className="bg-white rounded-2xl w-[600px] p-6">
-     <div className="flex justify-between items-start mb-4">
+     <div
+          className="fixed inset-0 bg-black/30 flex justify-center items-center px-2 sm:px-4"
+          style={{ fontFamily: FONT.f1 }} >
+          <div className="bg-white rounded-2xl w-full sm:w-[90%] md:w-[600px] p-4 sm:p-6 max-h-[90vh] overflow-y-auto">
+          <div className="flex justify-between items-start mb-4">
       <div className="flex gap-3">
        <div className="p-2 rounded-xl">
        <img src="src/assets/book/Container (2).png" alt="" />

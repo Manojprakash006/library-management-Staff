@@ -24,9 +24,8 @@ const Navbar = () => {
   return (
     <div
       style={{ fontFamily: FONT.f1, background: COLORS.books.b2 }}
-      className="w-full flex justify-center"
-    >
-      <div className="w-full md:w-[77%] px-2 mt-4 relative">
+      className="w-full flex justify-center px-2" >
+      <div className="w-full md:w-[auto] mt-4 relative">
         <div className="bg-[#ECECF0] rounded-full shadow px-2 py-2 flex items-center gap-2 overflow-x-auto scrollbar-hide">
 
           {navItems.map((item) => (
@@ -37,7 +36,7 @@ const Navbar = () => {
                 `flex items-center justify-center md:justify-start gap-2 
                  px-2 md:px-4 py-2 rounded-full
                  min-w-[48px] md:min-w-fit
-                 text-[10px] md:text-sm font-medium transition
+                 text-[11px] md:text-sm font-medium transition
                  ${isActive ? "bg-white text-black shadow" : "text-black"}`
               }
             >

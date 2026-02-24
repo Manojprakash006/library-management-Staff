@@ -1,75 +1,105 @@
-import React from 'react'
+import React from "react";
 import { FONT } from "../../constant/Constant";
+
 type Props = {
   onClose: () => void;
 };
+
 const Issueddetail: React.FC<Props> = ({ onClose }) => {
   return (
-<div
-      className="fixed inset-0 bg-black/30 flex justify-center items-center"
+    <div
+      className="fixed inset-0 bg-black/30 flex justify-center items-center px-2 sm:px-4"
       style={{ fontFamily: FONT.f1 }} >
-      <div className="bg-white rounded-2xl w-[600px] p-6">
+      <div className="bg-white rounded-2xl w-full sm:w-[90%] md:w-[600px] p-4 sm:p-6 max-h-[90vh] overflow-y-auto">
         <div className="flex justify-between items-start mb-4">
           <div className="flex gap-3">
             <div className="p-2 rounded-xl">
-              <img src="src/assets/book/Container (2).png" alt="" />
+              <img
+                src="src/assets/book/Container (2).png"
+                alt=""
+                className="w-10 h-10 sm:w-auto sm:h-auto"
+              />
             </div>
             <div>
-              <h2 className="text-lg font-bold">Book Details</h2>
-              <p className="text-sm text-gray-500">
+              <h2 className="text-base sm:text-lg font-bold">Book Details</h2>
+              <p className="text-xs sm:text-sm text-gray-500">
                 Complete information about the selected book
               </p>
             </div>
           </div>
 
-          <button onClick={onClose}>✕</button>
+          <button onClick={onClose} className="text-lg">
+            ✕
+          </button>
         </div>
-        <div className="grid grid-cols-2 gap-y-4 gap-x-10 mt-6">
+
+        {/* Content */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-6 sm:gap-x-10 mt-6">
           <div>
-            <p className="text-sm text-gray-500">Book ID</p>
-            <p className="font-semibold">5</p>
+            <p className="text-xs sm:text-sm text-gray-500">Book ID</p>
+            <p className="font-semibold text-sm sm:text-base">5</p>
           </div>
+
           <div>
-            <p className="text-sm text-gray-500">Location</p>
-            <span className="bg-orange-500 text-white px-3 py-1 rounded-full text-xs">
+            <p className="text-xs sm:text-sm text-gray-500">Location</p>
+            <span className="bg-orange-500 text-white px-3 py-1 rounded-full text-[10px] sm:text-xs">
               Issued
             </span>
           </div>
+
           <div>
-            <p className="text-sm text-gray-500">Title</p>
-            <p className="font-semibold">Introduction to Algorithms</p>
+            <p className="text-xs sm:text-sm text-gray-500">Title</p>
+            <p className="font-semibold text-sm sm:text-base">
+              Introduction to Algorithms
+            </p>
           </div>
+
           <div>
-            <p className="text-sm text-gray-500">Category</p>
-            <p className="font-semibold">Computer Science</p>
+            <p className="text-xs sm:text-sm text-gray-500">Category</p>
+            <p className="font-semibold text-sm sm:text-base">
+              Computer Science
+            </p>
           </div>
+
           <div>
-            <p className="text-sm text-gray-500">Author</p>
-            <p className="font-semibold">Thomas H. Cormen</p>
+            <p className="text-xs sm:text-sm text-gray-500">Author</p>
+            <p className="font-semibold text-sm sm:text-base">
+              Thomas H. Cormen
+            </p>
           </div>
+
           <div>
-            <p className="text-sm text-gray-500">Publisher</p>
-            <p className="font-semibold">MIT Press</p>
+            <p className="text-xs sm:text-sm text-gray-500">Publisher</p>
+            <p className="font-semibold text-sm sm:text-base">MIT Press</p>
           </div>
+
           <div>
-            <p className="text-sm text-gray-500">ISBN</p>
-            <p className="font-semibold">978-0-262-03384-8</p>
+            <p className="text-xs sm:text-sm text-gray-500">ISBN</p>
+            <p className="font-semibold text-sm sm:text-base">
+              978-0-262-03384-8
+            </p>
           </div>
+
           <div>
-            <p className="text-sm text-gray-500">Rack Number</p>
-            <p className="font-semibold">04</p>
+            <p className="text-xs sm:text-sm text-gray-500">Rack Number</p>
+            <p className="font-semibold text-sm sm:text-base">04</p>
           </div>
+
           <div>
-            <p className="text-sm text-gray-500">Publish Year</p>
-            <p className="font-semibold">2009</p>
+            <p className="text-xs sm:text-sm text-gray-500">Publish Year</p>
+            <p className="font-semibold text-sm sm:text-base">2009</p>
           </div>
+
           <div>
-            <p className="text-sm text-gray-500">Date Added</p>
-            <p className="font-semibold">Mar 1st, 2026</p>
+            <p className="text-xs sm:text-sm text-gray-500">Date Added</p>
+            <p className="font-semibold text-sm sm:text-base">
+              Mar 1st, 2026
+            </p>
           </div>
         </div>
       </div>
-    </div>  )
-}
+    </div>
+  );
+};
 
-export default Issueddetail
+export default Issueddetail;

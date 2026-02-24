@@ -63,76 +63,115 @@ const [showRack, setShowRack] = useState(false);
         </div>
 
       </div>
-      <div className="mt-6 rounded-xl shadow p-4" style={{ background: COLORS.books.b1 }}>
+     <div
+  className="mt-6 rounded-xl shadow p-3 sm:p-4"
+  style={{ background: COLORS.books.b1 }}
+>
+  {/* Header */}
+  <div
+    className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 rounded-xl p-3 sm:p-4 border border-gray-300 gap-3"
+    style={{
+      background: `linear-gradient(90deg, ${COLORS.books.b1} 0%, ${COLORS.books.b2} 100%)`,
+    }}
+  >
+    <div className="flex items-center gap-3">
+      <img src="src/assets/book/Container (1).png" className="w-10 h-10 sm:w-12 sm:h-12" />
+      <div>
+        <h2 className="font-semibold text-base sm:text-lg">Books Added Today</h2>
+        <p className="text-xs sm:text-sm text-gray-500">3 book(s) added today</p>
+      </div>
+    </div>
+    <button
+      className="text-white px-3 py-1 rounded text-xs sm:text-sm"
+      style={{
+        background: `linear-gradient(90deg, ${COLORS.Dashboard.primary} 0%, ${COLORS.Dashboard.secondry} 100%)`,
+      }}
+    >
+      New Arrivals
+    </button>
+  </div>
 
-        <div className="flex justify-between items-center mb-4 rounded-xl p-4 border border-gray-300 "style={{ background: `linear-gradient(90deg, ${COLORS.books.b1} 0%, ${COLORS.books.b2} 100%)` }}>
-          <div className="flex items-center gap-3  ">
-            <img src="src/assets/book/Container (1).png" className="w-12 h-12" />
-            <div>
-              <h2 className="font-semibold text-lg">Books Added Today</h2>
-              <p className="text-sm text-gray-500">3 book(s) added today</p>
-            </div>
+  {/* List */}
+  <div
+    className="space-y-4"
+    style={{
+      background: `linear-gradient(90deg, ${COLORS.books.b1} 0%, ${COLORS.books.b2} 100%)`,
+    }}
+  >
+    {/* Item 1 */}
+    <div className="border border-gray-300 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+      <div className="flex gap-3">
+        <img src="src/assets/book/Container (2).png" className="w-8 h-8 sm:w-9 sm:h-9" />
+        <div>
+          <h3 className="font-semibold text-sm sm:text-base">Clean Code</h3>
+          <p className="text-xs sm:text-sm text-gray-500">by Robert C. Martin</p>
+          <div className="flex flex-wrap gap-2 mt-2 text-[10px] sm:text-xs">
+            <span className="border px-2 py-1 border-gray-300">Rack 03 / Shelf A1</span>
+            <span className="px-2 py-1 border border-gray-300">Computer Science</span>
           </div>
-          <button className=" text-white px-3 py-1 rounded text-sm" style={{ background: `linear-gradient(90deg, ${COLORS.Dashboard.primary} 0%, ${COLORS.Dashboard.secondry} 100%)` }}>
-            New Arrivals
-          </button>
-        </div>
-
-        <div className="space-y-4" style={{ background: `linear-gradient(90deg, ${COLORS.books.b1} 0%, ${COLORS.books.b2} 100%)` }}>
-
-          <div className="border border-gray-300 rounded-xl p-4 flex justify-between items-center">
-            <div className="flex gap-3">
-              <img src="src/assets/book/Container (2).png" className="w-9 h-9" />
-              <div>
-                <h3 className="font-semibold">Clean Code</h3>
-                <p className="text-sm text-gray-500">by Robert C. Martin</p>
-                <div className="flex gap-2 mt-2 text-xs">
-                  <span className="border px-2 py-1 border border-gray-300">Rack 03 / Shelf A1</span>
-                  <span className="px-2 py-1 border border-gray-300">Computer Science</span>
-                </div>
-              </div>
-            </div>
-      <button onClick={() => setOpenBookDetails(true)} className="border border-gray-300 px-3 py-1 rounded"> 
-           <img src="src\assets\book\Icon (1).png" alt="" className="w-5 h-5 sm:w-6 sm:h-6" />
-            </button>
-          </div>
-
-          <div className="border border-gray-300 rounded-xl p-4 flex justify-between items-center">
-            <div className="flex gap-3 ">
-              <img src="src/assets/book/Container (2).png" className="w-9 h-9" />
-              <div>
-                <h3 className="font-semibold">The Pragmatic Programmer</h3>
-                <p className="text-sm text-gray-500">by Andrew Hunt, David Thomas</p>
-                <div className="flex gap-2 mt-2 text-xs">
-                  <span className="border border-gray-300 px-2 py-1 rounded">Rack 04 / Shelf B2</span>
-                  <span className="border border-gray-300 px-2 py-1 rounded">Computer Science</span>
-                </div>
-              </div>
-            </div>
-      <button onClick={() => setOpenBookDetails(true)} className="border border-gray-300 px-3 py-1 rounded"> 
-           <img src="src\assets\book\Icon (1).png" alt="" className="w-5 h-5 sm:w-6 sm:h-6" /> </button>
-          </div>
-
-          <div className="border border-gray-300 rounded-xl p-4 flex justify-between items-center">
-            <div className="flex gap-3">
-              <img src="src/assets/book/Container (2).png" className="w-9 h-9" />
-              <div>
-                <h3 className="font-semibold">Design Patterns</h3>
-                <p className="text-sm text-gray-500">
-                  by Erich Gamma, Richard Helm, Ralph Johnson, John Vlissides
-                </p>
-                <div className="flex gap-2 mt-2 text-xs">
-                  <span className="border px-2 py-1 border border-gray-300">Rack 04</span>
-                  <span className="border px-2 py-1 border border-gray-300">Computer Science</span>
-                </div>
-              </div>
-            </div>
-      <button onClick={() => setOpenBookDetails(true)} className="border border-gray-300 px-3 py-1 rounded"> 
-           <img src="src\assets\book\Icon (1).png" alt="" className="w-5 h-5 sm:w-6 sm:h-6" /> </button>
-          </div>
-
         </div>
       </div>
+      <button
+        onClick={() => setOpenBookDetails(true)}
+        className="border border-gray-300 px-3 py-1 rounded"
+      >
+        <img src="src/assets/book/Icon (1).png" className="w-5 h-5 sm:w-6 sm:h-6" />
+      </button>
+    </div>
+
+    {/* Item 2 */}
+    <div className="border border-gray-300 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+      <div className="flex gap-3">
+        <img src="src/assets/book/Container (2).png" className="w-8 h-8 sm:w-9 sm:h-9" />
+        <div>
+          <h3 className="font-semibold text-sm sm:text-base">The Pragmatic Programmer</h3>
+          <p className="text-xs sm:text-sm text-gray-500">
+            by Andrew Hunt, David Thomas
+          </p>
+          <div className="flex flex-wrap gap-2 mt-2 text-[10px] sm:text-xs">
+            <span className="border border-gray-300 px-2 py-1 rounded">
+              Rack 04 / Shelf B2
+            </span>
+            <span className="border border-gray-300 px-2 py-1 rounded">
+              Computer Science
+            </span>
+          </div>
+        </div>
+      </div>
+      <button
+        onClick={() => setOpenBookDetails(true)}
+        className="border border-gray-300 px-3 py-1 rounded"
+      >
+        <img src="src/assets/book/Icon (1).png" className="w-5 h-5 sm:w-6 sm:h-6" />
+      </button>
+    </div>
+
+    {/* Item 3 */}
+    <div className="border border-gray-300 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+      <div className="flex gap-3">
+        <img src="src/assets/book/Container (2).png" className="w-8 h-8 sm:w-9 sm:h-9" />
+        <div>
+          <h3 className="font-semibold text-sm sm:text-base">Design Patterns</h3>
+          <p className="text-xs sm:text-sm text-gray-500">
+            by Erich Gamma, Richard Helm, Ralph Johnson, John Vlissides
+          </p>
+          <div className="flex flex-wrap gap-2 mt-2 text-[10px] sm:text-xs">
+            <span className="border px-2 py-1 border-gray-300">Rack 04</span>
+            <span className="border px-2 py-1 border-gray-300">
+              Computer Science
+            </span>
+          </div>
+        </div>
+      </div>
+      <button
+        onClick={() => setOpenBookDetails(true)}
+        className="border border-gray-300 px-3 py-1 rounded"
+      >
+        <img src="src/assets/book/Icon (1).png" className="w-5 h-5 sm:w-6 sm:h-6" />
+      </button>
+    </div>
+  </div>
+</div>
       <div className="mt-6  grid  grid-cols-1 lg:grid-cols-2 gap-5">
 
   <div   className="border border-gray-200 rounded-xl  bg-white " >
