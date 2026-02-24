@@ -64,7 +64,7 @@ const Rack: React.FC = () => {
                   style={{ width: `${percentage}%` }} ></div>
               </div>
               <div className="flex items-center gap-2 mt-3 text-sm text-gray-600">
-                <img  src="src/assets/racks/location.png"
+                <img  src="src\assets\profile\Icon (3).png"
                   className="w-4 h-4"/>
                 <span>{rack.location}</span>
               </div>

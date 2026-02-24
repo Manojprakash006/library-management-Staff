@@ -137,16 +137,16 @@ const [showRack, setShowRack] = useState(false);
 
   <div   className="border border-gray-200 rounded-xl  bg-white " >
 
-    <div  className="rounded-xl flex border border-gray-200 p-4 shadow gap-2 mb-4" style={{ background: `linear-gradient(90deg, ${COLORS.books.b1} 0%, ${COLORS.books.b2} 100%)` }} >
+    <div  className="rounded-xl flex border border-gray-200 p-4 shadow gap-2 mb-4" style={{ background: `linear-gradient(90deg, ${COLORS.books.b3} 100%, ${COLORS.books.b1} 80%)` }} >
       <img src="src/assets/activity/Container (1).png" className="w-10 h-10" />
       <div>
         <h2 className="font-bold">My Recent Activities</h2>
         <p className="text-sm text-gray-500">Your last 10 actions</p>
       </div>
     </div>
-    <div className="space-y-10  gap-3 mb-4 p-4 ">
+    <div className="space-y-10  gap-3 mb-4 px-4  py-5" >
 
-      <div className="border border-gray-300 rounded-xl    p-3 flex gap-3 mb-4">
+      <div className="border border-gray-300 rounded-xl    p-5 flex gap-3 mb-4" style={{ background: `linear-gradient(90deg, ${COLORS.books.b3} 100%, ${COLORS.books.b1} 80%)` }} >
         <img src="src/assets/activity/Container (2).png" className="w-8 h-8" />
         <div>
           <h3 className="font-semibold text-sm">Added new book: Clean Code (ID: 101)</h3>
@@ -154,7 +154,7 @@ const [showRack, setShowRack] = useState(false);
         </div>
       </div>
 
-      <div className="border border-gray-300 rounded-xl p-3 flex mb-4 gap-3">
+      <div className="border border-gray-300 rounded-xl p-5 flex mb-4 gap-3" style={{ background: `linear-gradient(90deg, ${COLORS.books.b3} 100%, ${COLORS.books.b1} 80%)` }}>
         <img src="src/assets/activity/Container (2).png" className="w-8 h-8" />
         <div>
           <h3 className="font-semibold text-sm">Added new book: The Pragmatic Programmer (ID: 102)</h3>
@@ -162,7 +162,7 @@ const [showRack, setShowRack] = useState(false);
         </div>
       </div>
 
-      <div className="border border-gray-300 rounded-xl p-3 flex gap-3 mb-4">
+      <div className="border border-gray-300 rounded-xl p-5 flex gap-3 mb-4" style={{ background: `linear-gradient(90deg, ${COLORS.books.b3} 100%, ${COLORS.books.b1} 80%)` }}>
         <img src="src/assets/activity/Container (3).png" className="w-8 h-8" />
         <div>
           <h3 className="font-semibold text-sm">Added new book: Design Patterns (ID: 103)</h3>
@@ -170,7 +170,7 @@ const [showRack, setShowRack] = useState(false);
         </div>
       </div>
 
-      <div className="border border-gray-300 rounded-xl p-3 flex gap-3">
+      <div className="border border-gray-300 rounded-xl p-5 flex gap-3" style={{ background: `linear-gradient(90deg, ${COLORS.books.b3} 100%, ${COLORS.books.b1} 80%)` }}>
         <img src="src/assets/activity/Container (3).png" className="w-8 h-8" />
         <div>
           <h3 className="font-semibold text-sm">Book: National Geographic Magazine</h3>
@@ -180,16 +180,15 @@ const [showRack, setShowRack] = useState(false);
 
     </div>
   </div>
-  <div className="rounded-xl p-4 shadow"
-    style={{ background: COLORS.books.b1 }}>
-    <div className="flex items-center gap-2 mb-4">
+  <div className="rounded-xl bg-white shadow"   >
+    <div className="flex p-4 gap-2 "  style={{ background: COLORS.books.b1 }}>
       <img src="src/assets/racks/Container (1).png" className="w-10 h-10" />
       <div>
         <h2 className="font-semibold">Rack Distribution</h2>
         <p className="text-sm text-gray-500">Quick Rack Overview</p>
       </div>
     </div>
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" >
+    <div className="grid grid-cols-1 bg-white p-4 sm:grid-cols-2 gap-3" >
 
   {["Rack 01", "Rack 02", "Rack 03", "Rack 04"].map((rack) => (
     <div
@@ -212,8 +211,8 @@ const [showRack, setShowRack] = useState(false);
         <div className="bg-purple-500 h-2 rounded-full w-[10%]"></div>
       </div>
       <div className="flex items-center gap-2 mt-3 text-sm text-gray-600">
-        <img src="src/assets/racks/location.png" className="w-4 h-4" />
-        <span>Main Hall</span>
+ <img  src="src\assets\profile\Icon (3).png"
+                  className="w-4 h-4"/>        <span>Main Hall</span>
       </div>
 
     </div>
