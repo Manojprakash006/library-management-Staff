@@ -9,6 +9,7 @@ import type { RootState, AppDispatch } from "../../store/store";
 const Dashboard: React.FC = () => {
 const [openBookDetails, setOpenBookDetails] = useState(false);
 const [showRack, setShowRack] = useState(false);
+const [selectedBook, setSelectedBook] = useState<any>(null);
 
   const dispatch = useDispatch<AppDispatch>();
   const { 
@@ -139,7 +140,10 @@ const [showRack, setShowRack] = useState(false);
             </div>
           </div>
           <button
-            onClick={() => setOpenBookDetails(true)}
+            onClick={() => {
+              setSelectedBook(book);
+              setOpenBookDetails(true);
+            }}
             className="border border-gray-300 px-3 py-1 rounded"
           >
             <img src="src/assets/book/Icon (1).png" className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -222,8 +226,8 @@ const [showRack, setShowRack] = useState(false);
 
 </div>
 
-{openBookDetails && (
-  <BookDetails onClose={() => setOpenBookDetails(false)} />)}
+{openBookDetails && selectedBook && (
+  <BookDetails onClose={() => setOpenBookDetails(false)} book={selectedBook} />)}
 {showRack && <Rackbook onClose={() => setShowRack(false)} />}
 
 

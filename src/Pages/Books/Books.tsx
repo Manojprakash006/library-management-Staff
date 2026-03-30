@@ -1,21 +1,131 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
+import { useSelector, useDispatch } from 'react-redux'
 import { COLORS ,FONT } from '../../constant/Constant'
-// import BookIssuedDetails from '../../Components/book/Bookissued';
+import BookDetails from '../../Components/dashbord/Bookdetail';
 import BookAvailableDetails from '../../Components/dashbord/Bookavailable';
 import Issueddetail from '../../Components/book/Issueddetail';
+import httpClient from '../../api/httpClient';
+import { API_END_POINTS } from '../../api/httpEndpoints';
+import { fetchBooks } from '../../store/features/books/booksThunks'
+import type { RootState, AppDispatch } from '../../store/store'
+import type { Book } from '../../store/features/books/booksService'
+
 const Books = () => {
+  const dispatch = useDispatch<AppDispatch>()
+  const { books, isLoading } = useSelector((state: RootState) => state.books)
+
+  const [notification, setNotification] = useState<{type: 'success' | 'error', message: string} | null>(null)
+
+  useEffect(() => {
+    dispatch(fetchBooks())
+  }, [dispatch])
+
   // const [showissued, setShowissued] = useState(false);
   const [Bookavailabledetail,setBookavailabledetail]=useState(false);
-  // const [Bookissuedetail,setBookissuedetail]=useState(false);
+  const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [issueddetailOpen,setIssueddetailOpen]=useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // const []
+  const [formData, setFormData] = useState({
+    bookId: "",
+    isbn: "",
+    title: "",
+    author: "",
+    category: "",
+    rackNumber: "",
+    shelfNumber: "",
+    publisher: "",
+    publishYear: "",
+    edition: "",
+    language: "English",
+    pages: "",
+    price: "",
+    bookType: "Issue Book",
+    condition: "Good",
+    status: "available",
+    description: "",
+    quantity: "1",
+  });
+
+  const handleChange = (field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleSubmit = async () => {
+    if (!formData.title || !formData.author || !formData.category || !formData.rackNumber) {
+      setNotification({ type: 'error', message: 'Please fill in required fields: Title, Author, Category, Rack Number' })
+      setTimeout(() => setNotification(null), 3000)
+      return;
+    }
+
+    setIsSubmitting(true);
+    console.log('Submitting book data:', formData);
+    console.log('API endpoint:', API_END_POINTS.dashboard.books);
+    
+    try {
+      const bookData = {
+        ...formData,
+        publishYear: formData.publishYear ? parseInt(formData.publishYear) : undefined,
+        pages: formData.pages ? parseInt(formData.pages) : undefined,
+        price: formData.price ? parseFloat(formData.price) : undefined,
+        quantity: formData.quantity ? parseInt(formData.quantity) : 1,
+      };
+      
+      console.log('Sending POST request to:', API_END_POINTS.dashboard.books);
+      const response = await httpClient.post(API_END_POINTS.dashboard.books, bookData);
+      console.log('API response:', response);
+      
+      // Refresh books list
+      dispatch(fetchBooks());
+      
+      setNotification({ type: 'success', message: 'Book added successfully!' })
+      setTimeout(() => setNotification(null), 3000)
+      
+      // Reset form
+      setFormData({
+        bookId: "",
+        isbn: "",
+        title: "",
+        author: "",
+        category: "",
+        rackNumber: "",
+        shelfNumber: "",
+        publisher: "",
+        publishYear: "",
+        edition: "",
+        language: "English",
+        pages: "",
+        price: "",
+        bookType: "Issue Book",
+        condition: "Good",
+        status: "available",
+        description: "",
+        quantity: "1",
+      });
+    } catch (error: any) {
+      console.error('Failed to add book:', error);
+      console.error('Error response:', error.response);
+      console.error('Error message:', error.message);
+      setNotification({ type: 'error', message: error.response?.data?.message || 'Failed to add book' })
+      setTimeout(() => setNotification(null), 5000)
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <div className="p-6  min-h-screen" style={{ fontFamily: FONT.f1 }}>
+      {notification && (
+        <div className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-lg shadow-lg ${
+          notification.type === 'success' ? 'bg-green-500' : 'bg-red-500'
+        } text-white`}>
+          {notification.message}
+        </div>
+      )}
       <div className="p-4 rounded-xl mb-4 flex justify-between items-center" style={{ background: `linear-gradient(90deg, ${COLORS.books.b1} 90%, ${COLORS.books.b2} 10%)` }} >
         <div>
           <h2 className="font-bold text-lg">Books Added Today</h2>
-          <p className="text-sm text-gray-500">3 book(s) added today</p>
+          <p className="text-sm text-gray-500">{books.length} book(s) in library</p>
         </div>
         <button className="bg-purple-600 text-white px-3 py-1 rounded text-sm">
           New Arrivals
@@ -27,213 +137,265 @@ const Books = () => {
 
           <div >
             <label className="text-sm font-semibold" >Book ID *</label>
-            <input className="w-full border border-gray-100 p-2 rounded" style={{ background: COLORS.books.b4 }} placeholder="e.g., B001" />
+            <input 
+              value={formData.bookId}
+              onChange={(e) => handleChange('bookId', e.target.value)}
+              className="w-full border border-gray-100 p-2 rounded" 
+              style={{ background: COLORS.books.b4 }} 
+              placeholder="e.g., B001" 
+            />
           </div>
 
           <div>
             <label className="text-sm font-semibold">Book Title *</label>
-            <input className="w-full rounded p-2 border border-gray-100" style={{ background: COLORS.books.b4 }} placeholder="Enter book title" />
+            <input 
+              value={formData.title}
+              onChange={(e) => handleChange('title', e.target.value)}
+              className="w-full rounded p-2 border border-gray-100" 
+              style={{ background: COLORS.books.b4 }} 
+              placeholder="Enter book title" 
+            />
           </div>
 
           <div>
             <label className="text-sm font-semibold">Author *</label>
-            <input className="w-full border p-2 border border-gray-100 " style={{ background: COLORS.books.b4 }} placeholder="Enter author name" />
+            <input 
+              value={formData.author}
+              onChange={(e) => handleChange('author', e.target.value)}
+              className="w-full border p-2 border border-gray-100 " 
+              style={{ background: COLORS.books.b4 }} 
+              placeholder="Enter author name" 
+            />
           </div>
 
           <div>
             <label className="text-sm font-semibold">ISBN</label>
-            <input className="border w-full p-2 border-gray-100 rounded" style={{ background: COLORS.books.b4 }} placeholder="e.g., 978-3-16-148410-0" />
+            <input 
+              value={formData.isbn}
+              onChange={(e) => handleChange('isbn', e.target.value)}
+              className="border w-full p-2 border-gray-100 rounded" 
+              style={{ background: COLORS.books.b4 }} 
+              placeholder="e.g., 978-3-16-148410-0" 
+            />
           </div>
 
           <div>
             <label className="text-sm font-semibold">Publisher</label>
-            <input className="w-full rounded p-2 border border-gray-100" style={{ background: COLORS.books.b4 }} placeholder="Enter publisher" />
+            <input 
+              value={formData.publisher}
+              onChange={(e) => handleChange('publisher', e.target.value)}
+              className="w-full rounded p-2 border border-gray-100" 
+              style={{ background: COLORS.books.b4 }} 
+              placeholder="Enter publisher" 
+            />
           </div>
 
           <div>
             <label className="text-sm font-semibold">Publish Year</label>
-            <input className="w-full p-2  border border-gray-100 p-2 rounded" style={{ background: COLORS.books.b4 }} placeholder="e.g., 2024" />
+            <input 
+              value={formData.publishYear}
+              onChange={(e) => handleChange('publishYear', e.target.value)}
+              className="w-full p-2  border border-gray-100 p-2 rounded" 
+              style={{ background: COLORS.books.b4 }} 
+              placeholder="e.g., 2024" 
+            />
           </div>
 
           <div>
             <label className="text-sm font-semibold">Edition</label>
-            <input className="w-full border border-gray-100 p-2 rounded" style={{ background: COLORS.books.b4 }} placeholder="e.g., 2nd" />
-          </div>
-
-     <div>
-           <label className="text-sm font-semibold">Category *</label>
-           <select className="w-full border border-gray-100 p-2 rounded">
-          <option>Select category</option>
-            <option>Computer Science</option>
-             <option>Math</option>
-            <option>Science</option>
-          </select>
+            <input 
+              value={formData.edition}
+              onChange={(e) => handleChange('edition', e.target.value)}
+              className="w-full border border-gray-100 p-2 rounded" 
+              style={{ background: COLORS.books.b4 }} 
+              placeholder="e.g., 2nd" 
+            />
           </div>
 
           <div>
-            <label className="text-sm font-semibold">Language</label>
-            <input className="w-full border border-gray-100 p-2 rounded" style={{ background: COLORS.books.b4 }} placeholder="English" />
-          </div>
-
-          <div>
-            <label className="text-sm font-semibold">Pages</label>
-            <input className="w-full border border-gray-100 p-2 rounded" style={{ background: COLORS.books.b4 }} placeholder="e.g., 350" />
-          </div>
-
-          <div>
-            <label className="text-sm font-semibold">Price (₹)</label>
-            <input className="w-full border border-gray-100 p-2 rounded"style={{ background: COLORS.books.b4 }} placeholder="e.g., 499.00" />
-          </div>
-
-          <div>
-            <label className="text-sm font-semibold" style={{ background: COLORS.books.b4 }}>Rack Number *</label>
-            <select className="w-full border border-gray-100 p-2 rounded">
-              <option>Select rack</option>
-              <option>Rack 01</option>
-              <option>Rack 02</option>
+            <label className="text-sm font-semibold">Category *</label>
+            <select 
+              value={formData.category}
+              onChange={(e) => handleChange('category', e.target.value)}
+              className="w-full border border-gray-100 p-2 rounded"
+            >
+              <option value="">Select category</option>
+              <option value="Programming">Programming</option>
+              <option value="Fiction">Fiction</option>
+              <option value="Non Fiction">Non Fiction</option>
+              <option value="Science">Science</option>
+              <option value="Technology">Technology</option>
+              <option value="Computer Science">Computer Science</option>
             </select>
           </div>
 
           <div>
-            <label className="text-sm font-semibold" style={{ background: COLORS.books.b4 }}>Shelf Number</label>
-            <input className="w-full border border-gray-100 p-2 rounded" placeholder="e.g., A1" />
+            <label className="text-sm font-semibold">Language</label>
+            <input 
+              value={formData.language}
+              onChange={(e) => handleChange('language', e.target.value)}
+              className="w-full border border-gray-100 p-2 rounded" 
+              style={{ background: COLORS.books.b4 }} 
+              placeholder="English" 
+            />
           </div>
 
           <div>
-            <label className="text-sm font-semibold">Book Type *</label>
-            <div className="flex items-center gap-2 mt-2">
-              <input type="checkbox"  style={{ background: COLORS.books.b4 }}/>
-              <span>Issue Book (Home Borrowing)</span>
-            </div>
+            <label className="text-sm font-semibold">Pages</label>
+            <input 
+              value={formData.pages}
+              onChange={(e) => handleChange('pages', e.target.value)}
+              className="w-full border border-gray-100 p-2 rounded" 
+              style={{ background: COLORS.books.b4 }} 
+              placeholder="e.g., 350" 
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-semibold">Price (₹)</label>
+            <input 
+              value={formData.price}
+              onChange={(e) => handleChange('price', e.target.value)}
+              className="w-full border border-gray-100 p-2 rounded"
+              style={{ background: COLORS.books.b4 }} 
+              placeholder="e.g., 499.00" 
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium">
+              Rack Number <span className="text-red-500">*</span>
+            </label>
+            <input
+              value={formData.rackNumber}
+              onChange={(e) => handleChange('rackNumber', e.target.value)}
+              placeholder="e.g., R1, Rack A"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-semibold" style={{ background: COLORS.books.b4 }}>Shelf Number</label>
+            <input 
+              value={formData.shelfNumber}
+              onChange={(e) => handleChange('shelfNumber', e.target.value)}
+              className="w-full border border-gray-100 p-2 rounded" 
+              placeholder="e.g., A1" 
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium">Book Type</label>
+            <select
+              value={formData.bookType}
+              onChange={(e) => handleChange('bookType', e.target.value)}
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+            >
+              <option value="Issue Book">Issue Book</option>
+              <option value="Reference Book">Reference Book</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="text-sm font-medium">Quantity</label>
+            <input
+              value={formData.quantity}
+              onChange={(e) => handleChange('quantity', e.target.value)}
+              placeholder="e.g., 5"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+            />
           </div>
 
         </div>
-        <div className="mt-4">
-          <label className="text-sm font-semibold" style={{ background: COLORS.books.b4 }}>Condition *</label>
-          <div className="flex items-center gap-2 mt-2">
-            <input type="checkbox" checked />
-            <span>Good</span>
-          </div>
+        <div>
+          <label className="text-sm font-medium">Condition</label>
+          <select
+            value={formData.condition}
+            onChange={(e) => handleChange('condition', e.target.value)}
+            className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+          >
+            <option value="New">New</option>
+            <option value="Good">Good</option>
+            <option value="Fair">Fair</option>
+            <option value="Poor">Poor</option>
+          </select>
         </div>
         <div className="mt-4">
           <label className="text-sm font-semibold">Description</label>
           <textarea
+            value={formData.description}
+            onChange={(e) => handleChange('description', e.target.value)}
             className="w-full border border-gray-100 p-2 rounded"
-            placeholder="Enter book description (optional)"style={{ background: COLORS.books.b4 }} ></textarea>
+            placeholder="Enter book description (optional)"
+            style={{ background: COLORS.books.b4 }}
+          />
         </div>
-        <button className="w-full  text-white py-2 rounded mt-6" style={{ background: COLORS.books.b5 }}>
-          + Add Book to Library
-        </button>
-
-      </div>
-      <div className=" m-3" >
-
-<div>
-  <div className="flex    border border-gray-200  rounded-xl  items-start sm:items-center gap-3 mb-6" style={{ background: COLORS.books.b1 }}>
-    <div className="text-white p-3 rounded-xl">
-      <img src="src/assets/book/bookreed.png" alt="" className="w-15 h-15 " />
-    </div>
-    <div >
-      <h1 className="text-xl font-bold">Add New Book</h1>
-      <p className="text-sm text-gray-500">
-        Enter complete book details to add to the library inventory
-      </p>
-    </div>
-  </div>
-  <div className="border border-blue-100  rounded-xl p-4 mb-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4"
-    style={{ background: COLORS.books.b4 }}>
-
-    <div className="flex gap-4 w-full">
-      <div className="p-3 rounded-xl">
-        <img src="src/assets/book/bookicon.png" alt="" className="w-10 h-10 sm:w-10 sm:h-10" />
-      </div>
-
-      <div className="flex-1">
-        <h2 className="font-bold">Data Structures</h2>
-        <p className="text-sm text-gray-500">by Robert Lafore</p>
-
-        <div className="flex flex-wrap gap-2 mt-2 text-xs">
-          <span className="border border-blue-200 px-2 py-1 rounded-full">ID: 1</span>
-          <span className="border border-blue-200 px-2 py-1 rounded-full">Rack 03</span>
-          <span className="border border-blue-200 px-2 py-1 rounded-full">Computer Science</span>
+        <div className="mt-4 flex gap-3">
+          <button 
+            onClick={() => handleSubmit()}
+            disabled={isSubmitting}
+            className="flex-1 text-white py-2 rounded disabled:opacity-50" 
+            style={{ background: COLORS.books.b5 }}
+          >
+            {isSubmitting ? 'Saving...' : 'Add Book to Library'}
+          </button>
         </div>
+
       </div>
-    </div>
-
-    <div className="flex items-center gap-3 self-end sm:self-auto">
-      <button className="bg-green-500 text-white px-2 py-1 rounded text-sm">
-        Available
-      </button>
-      <div className="border border-gray-300 p-1 rounded-lg" onClick={() => setBookavailabledetail(true)}>
-        <img src="src/assets/book/Icon (1).png" alt="" className="w-5 h-5 sm:w-6 sm:h-6" />
-      </div>
-    </div>
-  </div>
-  <div className="border border-blue-100  rounded-xl p-4 mb-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4"
-    style={{ background: COLORS.books.b4 }}>
-
-    <div className="flex gap-4 w-full">
-      <div className="p-3 rounded-xl">
-        <img src="src/assets/book/bookicon.png" alt="" className="w-8 h-8 sm:w-10 sm:h-10" />
-      </div>
-
-      <div className="flex-1">
-        <h2 className="font-semibold">Operating Systems</h2>
-        <p className="text-sm text-gray-500">by Abraham Silberschatz</p>
-
-        <div className="flex flex-wrap gap-2 mt-2 text-xs">
-          <span className="border border-blue-200 px-2 py-1 rounded-full">ID: 2</span>
-          <span className="border border-blue-200 px-2 py-1 rounded-full">Rack 03</span>
-          <span className="border border-blue-200 px-2 py-1 rounded-full">Computer Science</span>
-        </div>
-      </div>
-    </div>
-
-    <div className="flex items-center gap-3 self-end sm:self-auto">
-      <button className="bg-red-500 text-white px-4 py-1 rounded text-sm">
-        Issued
-      </button>
-      <div  className="border border-gray-300 p-1 rounded-lg" onClick={() => setIssueddetailOpen(true)}>
-        <img src="src/assets/book/Icon (1).png" alt="" className=" w-5 h-5 sm:w-6 sm:h-6" />
-      </div>
-    </div>
-  </div>
-  <div className="border border-blue-200  rounded-xl p-4 mb-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4"
-    style={{ background: COLORS.books.b4 }}>
-
-    <div className="flex gap-4 w-full">
-      <div className="p-3  rounded-xl">
-        <img src="src/assets/book/bookicon.png" alt="" className="w-8 h-8 sm:w-10 sm:h-10" />
-      </div>
-
-      <div className="flex-1">
-        <h2 className="font-semibold">The Great Gatsby</h2>
-        <p className="text-sm text-gray-500">by F. Scott Fitzgerald</p>
-
-        <div className="flex flex-wrap gap-2 mt-2 text-xs">
-          <span className="border border-blue-200   px-2 py-1 rounded-full">ID: 3</span>
-          <span className="border border-blue-200 px-2 py-1 rounded-full">Rack 03</span>
-          <span className="border border-blue-200 px-2 py-1 rounded-full">Computer Science</span>
+      <div className="m-3">
+        <div>
+          <div className="flex border border-gray-200 rounded-xl items-start sm:items-center gap-3 mb-6" style={{ background: COLORS.books.b1 }}>
+            <div className="text-white p-3 rounded-xl">
+              <img src="src/assets/book/bookreed.png" alt="" className="w-15 h-15 " />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold">Book List</h1>
+              <p className="text-sm text-gray-500">
+                {isLoading ? 'Loading...' : `${books.length} books in library`}
+              </p>
+            </div>
+          </div>
+          
+          {isLoading && <p className="text-center py-4">Loading books...</p>}
+          
+          {!isLoading && books.length === 0 && (
+            <p className="text-center py-4 text-gray-500">No books found. Add a book to get started.</p>
+          )}
+          
+          {!isLoading && books.map((book: Book) => (
+            <div key={book._id} className="border border-blue-100 rounded-xl p-4 mb-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4"
+              style={{ background: COLORS.books.b4 }}>
+              <div className="flex gap-4 w-full">
+                <div className="p-3 rounded-xl">
+                  <img src={book.coverUrl || "src/assets/book/bookicon.png"} alt="" className="w-10 h-10 sm:w-10 sm:h-10" />
+                </div>
+                <div className="flex-1">
+                  <h2 className="font-bold">{book.title}</h2>
+                  <p className="text-sm text-gray-500">by {book.author}</p>
+                  <div className="flex flex-wrap gap-2 mt-2 text-xs">
+                    <span className="border border-blue-200 px-2 py-1 rounded-full">ID: {book.bookId || book._id}</span>
+                    <span className="border border-blue-200 px-2 py-1 rounded-full">{book.rackNumber}</span>
+                    <span className="border border-blue-200 px-2 py-1 rounded-full">{book.category}</span>
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 self-end sm:self-auto">
+                <button className={`${book.status === 'available' ? 'bg-green-500' : book.status === 'issued' ? 'bg-red-500' : 'bg-yellow-500'} text-white px-2 py-1 rounded text-sm`}>
+                  {book.status === 'available' ? 'Available' : book.status === 'issued' ? 'Issued' : book.status}
+                </button>
+                <div className="border border-gray-300 p-1 rounded-lg" onClick={() => {
+                  setSelectedBook(book);
+                  book.status === 'issued' ? setIssueddetailOpen(true) : setBookavailabledetail(true);
+                }}>
+                  <img src="src/assets/book/Icon (1).png" alt="" className="w-5 h-5 sm:w-6 sm:h-6" />
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
-    </div>
-
-    <div className="flex items-center gap-3 self-end sm:self-auto">
-      <button className="bg-green-500 text-white px-3 py-1 rounded text-sm">
-        Available
-      </button>
-      <div className='border border-gray-300 p-1 rounded-lg' onClick={() => setBookavailabledetail(true)}>
-        <img src="src/assets/book/Icon (1).png" alt="" className="w-5 h-5 sm:w-6 sm:h-6" />
-      </div>
-    </div>
-  </div>
-
-</div>
-  {issueddetailOpen && <Issueddetail onClose={() => setIssueddetailOpen(false)} />}
-  {Bookavailabledetail && <BookAvailableDetails onClose={() => setBookavailabledetail(false)} />}
-
-</div>
-
+      {issueddetailOpen && selectedBook && <Issueddetail onClose={() => setIssueddetailOpen(false)} book={selectedBook} />}
+      {Bookavailabledetail && selectedBook && <BookDetails onClose={() => setBookavailabledetail(false)} book={selectedBook} />}
     </div>
   )
 }
