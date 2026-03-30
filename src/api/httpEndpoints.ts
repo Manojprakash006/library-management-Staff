@@ -5,7 +5,7 @@ export const API_END_POINTS = {
   },
 
   dashboard: {
-    statCards: "/library/members/staff-dashboard/stat-cards",
+    statCards: "/library/members/staff-dashboard/stats",
     booksAddedToday: "/library/members/staff-dashboard/books-added-today",
     recentActivities: "/library/members/staff-dashboard/recent-activities",
     rackDistribution: "/library/members/staff-dashboard/rack-distribution",

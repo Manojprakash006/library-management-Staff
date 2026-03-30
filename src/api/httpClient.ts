@@ -12,7 +12,7 @@ const Axios = axios.create({
 });
 
 Axios.interceptors.request.use((config) => {
-  const token = localStorage.getItem('authToken');
+  const token = localStorage.getItem('staffToken');
   if (token) {
     config.headers['Authorization'] = `Bearer ${token}`; 
   }

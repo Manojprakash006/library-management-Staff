@@ -25,7 +25,6 @@ function Login() {
     e.preventDefault();
     setShowError(false);
     
-    console.log("Login attempt:", { email, password }); // Debug log
     
     try {
       const result = await dispatch(login({ email, password })).unwrap();
