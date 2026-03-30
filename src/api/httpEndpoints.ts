@@ -1,0 +1,45 @@
+export const API_END_POINTS = {
+  auth: {
+    login: "/library/members/staff/login",
+    logout: "/library/members/auth/logout",
+  },
+
+  dashboard: {
+    statCards: "/library/members/staff-dashboard/stat-cards",
+    booksAddedToday: "/library/members/staff-dashboard/books-added-today",
+    recentActivities: "/library/members/staff-dashboard/recent-activities",
+    rackDistribution: "/library/members/staff-dashboard/rack-distribution",
+    books: "/library/members/staff-dashboard/books",
+    myActivityLogs: "/library/members/staff-dashboard/my-activity-logs",
+    myProfile: "/library/members/staff-dashboard/my-profile",
+    myContribution: "/library/members/staff-dashboard/my-contribution",
+    booksByCategory: "/library/members/staff-dashboard/books-by-category",
+    rackUtilization: "/library/members/staff-dashboard/rack-utilization",
+    booksStatusDistribution: "/library/members/staff-dashboard/books-status-distribution",
+  },
+
+  books: {
+    getAll: "/library/books/books",
+    getById: "/library/books/books/:id",
+    search: "/library/books/books/search",
+    getByCategory: "/library/books/books/category/:category",
+    create: "/library/books/books",
+    update: "/library/books/books/:id",
+    delete: "/library/books/books/:id",
+    getReviews: "/library/books/books/reviews/:bookId",
+  },
+
+  issueBooks: {
+    getAll: "/library/issues/issue-books",
+    getById: "/library/issues/issue-books/:id",
+    create: "/library/issues/issue-books",
+    update: "/library/issues/issue-books/:id",
+    return: "/library/issues/issue-books/:id/return",
+    delete: "/library/issues/issue-books/:id",
+  },
+
+  racks: {
+    getAll: "/library/books/racks",
+    getByNumber: "/library/books/racks/:rackNumber",
+  }
+};

@@ -1,31 +1,44 @@
-// import StaffRoutes from './Routes'
-import Header from './Layout/Header/Header'
-import Navbar from './Layout/Navbar/Navbar'
-import { BrowserRouter, Route, Routes } from 'react-router'
+import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom'
+import { useSelector } from 'react-redux';
+import type { RootState } from './store/store';
+import MainLayout from './Layout/MainLayout'
 import Books from './Pages/Books/Books'
-// import Login from './Pages/Authentication/Login'
+import Login from './Pages/Authentication/Login'
 import Activity from './Pages/Activity/Activity'
 import Analytics from './Pages/Analytics/Analytics'
 import Dashboard from './Pages/Dashboard/Dashboard'
 import Reading from './Pages/Reading/Reading'
 import Racks from './Pages/Racks/Rack'
 import Profile from './Pages/Profile/Profile'
+
+const AppContent = () => {
+  const { user, token } = useSelector((state: RootState) => state.auth);
+  // Redux state OR valid localStorage token
+  const isAuthenticated = Boolean(user) || Boolean(token) || Boolean(localStorage.getItem('staffToken'));
+
+  return (
+    <Routes>
+      <Route path="/" element={isAuthenticated ? <MainLayout /> : <Navigate to="/login" replace />}>
+        {/* Default route when accessed is mapped to dashboard */}
+        <Route index element={<Navigate to="/dashboard" replace />} />
+        <Route path="dashboard" element={<Dashboard />} />
+        <Route path="books" element={<Books />} />
+        <Route path="reading" element={<Reading />} />
+        <Route path="analytics" element={<Analytics />} />
+        <Route path="activity" element={<Activity />} />
+        <Route path="racks" element={<Racks />} />
+        <Route path="profile" element={<Profile />} />
+      </Route>
+      <Route path="/login" element={!isAuthenticated ? <Login /> : <Navigate to="/dashboard" replace />} />
+    </Routes>
+  );
+};
+
 const App = () => {
   return (
-        <BrowserRouter>
-            <Header/>
-            <Navbar/>
-            <Routes>
-                {/* <Route path='/' element={<Login/>}/>   */}
-                              <Route path="/" element={<Dashboard/>}/>
-                <Route path="/books" element={<Books/>}/>
-                <Route path="reading" element={<Reading/>}/>
-                <Route path="/analytics" element={<Analytics/>}/>
-                <Route path="/activity" element={<Activity/>}/>
-                <Route path="/racks" element={<Racks/>}/>
-                <Route path="/profile" element={<Profile/>}/>
-            </Routes>
-        </BrowserRouter>
+    <BrowserRouter>
+      <AppContent />
+    </BrowserRouter>
   )
 }
 
