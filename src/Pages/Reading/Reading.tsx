@@ -163,7 +163,14 @@ const Reading = () => {
             <div key={visit._id} className=" border border-purple-200 rounded-xl p-3 mb-3 " style={{background:COLORS.books.b7}}>
               <div className="flex justify-between items-start">
                 <div>
-                  <h3 className="font-semibold font-lg">{visit.memberId?.name || 'Unknown Member'}</h3>
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-semibold font-lg">{visit.memberId?.name || 'Unknown Member'}</h3>
+                    {visit.memberId?.memberId && (
+                      <span className="text-xs bg-purple-200 text-purple-800 px-2 py-0.5 rounded">
+                        {visit.memberId.memberId}
+                      </span>
+                    )}
+                  </div>
                   <p className="text-sm text-gray-600">
                     {visit.bookId ? `Book: ${visit.bookId}` : 'General Reading'}
                   </p>
