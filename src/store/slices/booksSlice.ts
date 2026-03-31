@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import { fetchBooks } from '../features/books/booksThunks';
+import { fetchBooks, fetchBooksAddedToday } from '../features/books/booksThunks';
 import { type Book } from '../features/books/booksService';
 
 interface BooksState {
@@ -20,6 +20,7 @@ const booksSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
+      // fetchBooks
       .addCase(fetchBooks.pending, (state) => {
         state.isLoading = true;
         state.error = null;
@@ -31,6 +32,19 @@ const booksSlice = createSlice({
       .addCase(fetchBooks.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string || 'Failed to fetch books';
+      })
+      // fetchBooksAddedToday
+      .addCase(fetchBooksAddedToday.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchBooksAddedToday.fulfilled, (state, action: PayloadAction<Book[]>) => {
+        state.isLoading = false;
+        state.books = action.payload;
+      })
+      .addCase(fetchBooksAddedToday.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string || 'Failed to fetch books added today';
       });
   },
 });

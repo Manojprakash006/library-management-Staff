@@ -12,3 +12,15 @@ export const fetchBooks = createAsyncThunk<Book[], void>(
     }
   }
 );
+
+export const fetchBooksAddedToday = createAsyncThunk<Book[], void>(
+  'books/fetchBooksAddedToday',
+  async (_, { rejectWithValue }) => {
+    try {
+      const books = await booksService.fetchBooksAddedToday();
+      return books;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to fetch books added today');
+    }
+  }
+);

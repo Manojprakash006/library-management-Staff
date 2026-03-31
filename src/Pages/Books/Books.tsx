@@ -2,11 +2,11 @@ import React, { useState, useEffect } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { COLORS ,FONT } from '../../constant/Constant'
 import BookDetails from '../../Components/dashbord/Bookdetail';
-import BookAvailableDetails from '../../Components/dashbord/Bookavailable';
+// import BookAvailableDetails from '../../Components/dashbord/Bookavailable';
 import Issueddetail from '../../Components/book/Issueddetail';
 import httpClient from '../../api/httpClient';
 import { API_END_POINTS } from '../../api/httpEndpoints';
-import { fetchBooks } from '../../store/features/books/booksThunks'
+import { fetchBooks, fetchBooksAddedToday } from '../../store/features/books/booksThunks'
 import type { RootState, AppDispatch } from '../../store/store'
 import type { Book } from '../../store/features/books/booksService'
 
@@ -17,7 +17,7 @@ const Books = () => {
   const [notification, setNotification] = useState<{type: 'success' | 'error', message: string} | null>(null)
 
   useEffect(() => {
-    dispatch(fetchBooks())
+    dispatch(fetchBooksAddedToday())
   }, [dispatch])
 
   // const [showissued, setShowissued] = useState(false);
@@ -76,7 +76,7 @@ const Books = () => {
       console.log('API response:', response);
       
       // Refresh books list
-      dispatch(fetchBooks());
+      dispatch(fetchBooksAddedToday());
       
       setNotification({ type: 'success', message: 'Book added successfully!' })
       setTimeout(() => setNotification(null), 3000)
