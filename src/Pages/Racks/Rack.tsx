@@ -1,29 +1,26 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { COLORS, FONT } from "../../constant/Constant";
 import Rackbook from "../../Components/dashbord/Rackbook";
-
-interface Rack {
-  id: number;
-  name: string;
-  used: number;
-  capacity: number;
-  location: string;
-}
-
-const rackData: Rack[] = [
-  { id: 1, name: "Rack 01", used: 5, capacity: 50, location: "Main Hall" },
-  { id: 2, name: "Rack 02", used: 5, capacity: 50, location: "Main Hall" },
-  { id: 3, name: "Rack 03", used: 5, capacity: 50, location: "Main Hall" },
-  { id: 4, name: "Rack 04", used: 5, capacity: 50, location: "Main Hall" },
-  { id: 5, name: "Rack 05", used: 6, capacity: 50, location: "Main Hall" },
-  { id: 6, name: "Rack 06", used: 5, capacity: 50, location: "Main Hall" },
-  { id: 7, name: "Rack 07", used: 3, capacity: 50, location: "Main Hall" },
-  { id: 8, name: "Rack 08", used: 3, capacity: 50, location: "Main Hall" },
-];
+import { fetchRacks, fetchRackByNumber } from "../../store/features/racks/racksThunks";
+import type { RootState, AppDispatch } from "../../store/store";
+import type { Rack } from "../../store/features/racks/racksService";
 
 const Rack: React.FC = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { racks, isLoading } = useSelector((state: RootState) => state.racks);
   const [showRack, setShowRack] = useState(false);
-  
+  const [selectedRackNumber, setSelectedRackNumber] = useState<string | null>(null);
+
+  useEffect(() => {
+    dispatch(fetchRacks());
+  }, [dispatch]);
+
+  const handleRackClick = (rackNumber: string) => {
+    setSelectedRackNumber(rackNumber);
+    dispatch(fetchRackByNumber(rackNumber));
+    setShowRack(true);
+  };
 
   return (
     <div  
@@ -39,21 +36,27 @@ const Rack: React.FC = () => {
       </div>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mt-4">
-        {rackData.map((rack) => {
-          const percentage = (rack.used / rack.capacity) * 100;
+        {isLoading && <p className="col-span-4 text-center py-4">Loading racks...</p>}
+        
+        {!isLoading && racks.length === 0 && (
+          <p className="col-span-4 text-center py-4 text-gray-500">No racks found</p>
+        )}
+        
+        {!isLoading && racks.map((rack: Rack) => {
+          const percentage = rack.capacity > 0 ? (rack.totalBooks / rack.capacity) * 100 : 0;
 
           return (
             <div
-              key={rack.id} onClick={() => setShowRack(true)}
+              key={rack.rackNumber}
+              onClick={() => handleRackClick(rack.rackNumber)}
               className="relative border border-gray-300 rounded-xl p-4 cursor-pointer"
-              style={{  background: `linear-gradient(90deg, ${COLORS.books.b1} 0%, ${COLORS.books.b2} 100%)`, }} >
+              style={{ background: `linear-gradient(90deg, ${COLORS.books.b1} 0%, ${COLORS.books.b2} 100%)` }}>
               <div className="absolute top-3 right-3">
-                <img src="src/assets/racks/Container (2).png"
-                  className="w-10 h-10"/>
+                <img src="src/assets/racks/Container (2).png" className="w-10 h-10"/>
               </div>
-              <h3 className="font-semibold text-lg">{rack.name}</h3>
+              <h3 className="font-semibold text-lg">Rack {rack.rackNumber}</h3>
               <h1 className="text-4xl font-bold text-indigo-600 mt-2">
-                {rack.used}
+                {rack.totalBooks}
               </h1>
               <p className="text-sm text-gray-500">
                 / {rack.capacity} capacity
@@ -61,18 +64,25 @@ const Rack: React.FC = () => {
               <div className="w-full bg-gray-200 rounded-full h-2 mt-3">
                 <div
                   className="bg-purple-500 h-2 rounded-full"
-                  style={{ width: `${percentage}%` }} ></div>
+                  style={{ width: `${Math.min(percentage, 100)}%` }}></div>
               </div>
               <div className="flex items-center gap-2 mt-3 text-sm text-gray-600">
-                <img  src="src\assets\profile\Icon (3).png"
-                  className="w-4 h-4"/>
+                <img src="src/assets/profile/Icon (3).png" className="w-4 h-4"/>
                 <span>{rack.location}</span>
               </div>
             </div>
           );
         })}
       </div>
-{showRack && <Rackbook onClose={() => setShowRack(false)} />}
+      {showRack && selectedRackNumber && (
+        <Rackbook 
+          rackNumber={selectedRackNumber}
+          onClose={() => {
+            setShowRack(false);
+            setSelectedRackNumber(null);
+          }} 
+        />
+      )}
 
       
     </div>

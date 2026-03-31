@@ -4,6 +4,7 @@ import { COLORS, FONT } from "../../constant/Constant";
 import BookDetails from "../../Components/dashbord/Bookdetail";
 import Rackbook from "../../Components/dashbord/Rackbook";
 import { fetchStatCards, fetchBooksAddedToday, fetchRecentActivities } from "../../store/features/dashboard/dashboardThunks";
+import { fetchRackDistribution } from "../../store/features/rackDistribution/rackDistributionThunks";
 import type { RootState, AppDispatch } from "../../store/store";
 
 const Dashboard: React.FC = () => {
@@ -21,12 +22,18 @@ const [selectedBook, setSelectedBook] = useState<any>(null);
     recentActivities,
     isLoading 
   } = useSelector((state: RootState) => state.dashboard);
+  
+  const { 
+    rackDistribution,
+    isLoading: isRackDistributionLoading 
+  } = useSelector((state: RootState) => state.rackDistribution);
 
 
   useEffect(() => {
     dispatch(fetchStatCards());
     dispatch(fetchBooksAddedToday());
     dispatch(fetchRecentActivities());
+    dispatch(fetchRackDistribution());
   }, [dispatch]);
 
 
@@ -182,46 +189,55 @@ const [selectedBook, setSelectedBook] = useState<any>(null);
       )}
     </div>
   </div>
-  <div className="rounded-xl bg-white shadow"   >
-    <div className="flex p-4 gap-2 "  style={{ background: COLORS.books.b1 }}>
+  <div className="rounded-xl bg-white shadow">
+    <div className="flex p-4 gap-2" style={{ background: COLORS.books.b1 }}>
       <img src="src/assets/racks/Container (1).png" className="w-10 h-10" />
       <div>
         <h2 className="font-semibold">Rack Distribution</h2>
-        <p className="text-sm text-gray-500">Quick Rack Overview</p>
+        <p className="text-sm text-gray-500">
+          {isRackDistributionLoading ? "Loading..." : `${rackDistribution.length} rack(s) available`}
+        </p>
       </div>
     </div>
-    <div className="grid grid-cols-1 bg-white p-4 sm:grid-cols-2 gap-3" >
-
-  {["Rack 01", "Rack 02", "Rack 03", "Rack 04"].map((rack) => (
-    <div
-      key={rack}
-          onClick={() => setShowRack(true)}
-
-      className="relative border border-gray-300 rounded-xl p-4"
-      style={{ background: `linear-gradient(90deg, ${COLORS.books.b1} 0%, ${COLORS.books.b2} 100%)` }}>
-
-      <div className="absolute top-3 right-3 ">
-        <img
-          src="src/assets/racks/Container (2).png"
-          className="w-10 h-10 "/>
-      </div>
-
-      <h3 className="font-semibold text-lg">Rack 01</h3>
-      <h1 className="text-4xl font-bold text-indigo-600 mt-2">5</h1>
-      <p className="text-sm text-gray-500">/ 50 capacity</p>
-      <div className="w-full bg-gray-200 rounded-full h-2 mt-3">
-        <div className="bg-purple-500 h-2 rounded-full w-[10%]"></div>
-      </div>
-      <div className="flex items-center gap-2 mt-3 text-sm text-gray-600">
- <img  src="src\assets\profile\Icon (3).png"
-                  className="w-4 h-4"/>        <span>Main Hall</span>
-      </div>
-
+    <div className="grid grid-cols-1 bg-white p-4 sm:grid-cols-2 gap-3">
+      {isRackDistributionLoading ? (
+        <div className="col-span-2 text-center py-4">Loading racks...</div>
+      ) : rackDistribution.length === 0 ? (
+        <div className="col-span-2 text-center py-4 text-gray-500">No racks available</div>
+      ) : (
+        rackDistribution.map((rack) => {
+          const capacityPercent = rack.capacity > 0 
+            ? Math.round((rack.totalBooks / rack.capacity) * 100) 
+            : 0;
+          return (
+            <div
+              key={rack.rackNumber}
+              onClick={() => setShowRack(true)}
+              className="relative border border-gray-300 rounded-xl p-4 cursor-pointer hover:shadow-lg transition-shadow"
+              style={{ background: `linear-gradient(90deg, ${COLORS.books.b1} 0%, ${COLORS.books.b2} 100%)` }}>
+              <div className="absolute top-3 right-3">
+                <img
+                  src="src/assets/racks/Container (2).png"
+                  className="w-10 h-10"/>
+              </div>
+              <h3 className="font-semibold text-lg">Rack {rack.rackNumber}</h3>
+              <h1 className="text-4xl font-bold text-indigo-600 mt-2">{rack.totalBooks}</h1>
+              <p className="text-sm text-gray-500">/ {rack.capacity} capacity</p>
+              <div className="w-full bg-gray-200 rounded-full h-2 mt-3">
+                <div 
+                  className="bg-purple-500 h-2 rounded-full transition-all duration-300"
+                  style={{ width: `${capacityPercent}%` }}>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 mt-3 text-sm text-gray-600">
+                <img src="src/assets/profile/Icon (3).png" className="w-4 h-4"/>
+                <span>{rack.location || 'Unknown Location'}</span>
+              </div>
+            </div>
+          );
+        })
+      )}
     </div>
-  ))}
-
-</div>
-
   </div>
 
 </div>
