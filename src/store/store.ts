@@ -2,12 +2,14 @@ import { configureStore } from '@reduxjs/toolkit';
 import authReducer from './slices/authSlice';
 import dashboardReducer from './slices/dashboardSlice';
 import booksReducer from './slices/booksSlice';
+import libraryVisitsReducer from './slices/libraryVisitsSlice';
 
 export const store = configureStore({
   reducer: {
     auth: authReducer,
     dashboard: dashboardReducer,
     books: booksReducer,
+    libraryVisits: libraryVisitsReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

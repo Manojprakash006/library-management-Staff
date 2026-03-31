@@ -16,6 +16,8 @@ export const API_END_POINTS = {
     booksByCategory: "/library/members/staff-dashboard/books-by-category",
     rackUtilization: "/library/members/staff-dashboard/rack-utilization",
     booksStatusDistribution: "/library/members/staff-dashboard/books-status-distribution",
+    todaysVisitors: "/library/members/staff-dashboard/todays-visitors",
+    todaysIssues: "/library/members/staff-dashboard/todays-issues",
   },
 
   books: {
