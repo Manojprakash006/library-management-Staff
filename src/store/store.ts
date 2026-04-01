@@ -5,6 +5,8 @@ import booksReducer from './slices/booksSlice';
 import libraryVisitsReducer from './slices/libraryVisitsSlice';
 import racksReducer from './slices/racksSlice';
 import rackDistributionReducer from './slices/rackDistributionSlice';
+import activityLogsReducer from './slices/activityLogsSlice';
+
 export const store = configureStore({
   reducer: {
     auth: authReducer,
@@ -13,6 +15,7 @@ export const store = configureStore({
     libraryVisits: libraryVisitsReducer,
     racks: racksReducer,
     rackDistribution: rackDistributionReducer,
+    activityLogs: activityLogsReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

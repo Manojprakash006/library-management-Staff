@@ -10,7 +10,7 @@ export const API_END_POINTS = {
     recentActivities: "/library/members/staff-dashboard/recent-activities",
     rackDistribution: "/library/members/staff-dashboard/rack-distribution",
     books: "/library/members/staff-dashboard/books",
-    myActivityLogs: "/library/members/staff-dashboard/my-activity-logs",
+    myActivityLogs: "/library/members/staff-dashboard/my-activity-summary",
     myProfile: "/library/members/staff-dashboard/my-profile",
     myContribution: "/library/members/staff-dashboard/my-contribution",
     booksByCategory: "/library/members/staff-dashboard/books-by-category",
