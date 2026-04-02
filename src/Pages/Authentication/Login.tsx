@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 import { FONT, COLORS } from "../../constant/Constant";
 import { login } from "../../store/features/auth/authThunks";
 import type { AppDispatch, RootState } from "../../store/store";
@@ -28,10 +29,12 @@ function Login() {
     
     try {
       const result = await dispatch(login({ email, password })).unwrap();
-      console.log("Login success:", result); // Debug log
+      console.log("Login success:", result);
+      toast.success("Login successful!");
       navigate("/dashboard");
     } catch (error: any) {
-      console.error("Login error:", error); // Debug log
+      console.error("Login error:", error);
+      toast.error(error || "Login failed!");
       setShowError(true);
     }
   };

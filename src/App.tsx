@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom'
 import { useSelector } from 'react-redux';
+import { Toaster } from 'react-hot-toast';
 import type { RootState } from './store/store';
 import MainLayout from './Layout/MainLayout'
 import Books from './Pages/Books/Books'
@@ -37,6 +38,7 @@ const AppContent = () => {
 const App = () => {
   return (
     <BrowserRouter>
+      <Toaster position="top-right" />
       <AppContent />
     </BrowserRouter>
   )
