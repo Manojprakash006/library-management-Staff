@@ -5,6 +5,7 @@ import BookDetails from "../../Components/dashbord/Bookdetail";
 import Rackbook from "../../Components/dashbord/Rackbook";
 import { fetchStatCards, fetchBooksAddedToday, fetchRecentActivities } from "../../store/features/dashboard/dashboardThunks";
 import { fetchRackDistribution } from "../../store/features/rackDistribution/rackDistributionThunks";
+import { fetchMyActivityLogs } from "../../store/features/activityLogs/activityLogsThunks";
 import type { RootState, AppDispatch } from "../../store/store";
 
 const Dashboard: React.FC = () => {
@@ -28,12 +29,17 @@ const [selectedBook, setSelectedBook] = useState<any>(null);
     isLoading: isRackDistributionLoading 
   } = useSelector((state: RootState) => state.rackDistribution);
 
+  const {
+    recentActivities: myRecentActivities,
+    isLoading: isActivityLogsLoading
+  } = useSelector((state: RootState) => state.activityLogs);
 
   useEffect(() => {
     dispatch(fetchStatCards());
     dispatch(fetchBooksAddedToday());
     dispatch(fetchRecentActivities());
     dispatch(fetchRackDistribution());
+    dispatch(fetchMyActivityLogs());
   }, [dispatch]);
 
 
@@ -168,21 +174,21 @@ const [selectedBook, setSelectedBook] = useState<any>(null);
       <img src="src/assets/activity/Container (1).png" className="w-10 h-10" />
       <div>
         <h2 className="font-bold">My Recent Activities</h2>
-        <p className="text-sm text-gray-500">Your last {recentActivities.length} actions</p>
+        <p className="text-sm text-gray-500">Your last {myRecentActivities.length} actions</p>
       </div>
     </div>
     <div className="space-y-10 gap-3 mb-4 px-4 py-5">
-      {isLoading ? (
+      {isActivityLogsLoading ? (
         <div className="text-center py-4">Loading...</div>
-      ) : recentActivities.length === 0 ? (
+      ) : myRecentActivities.length === 0 ? (
         <div className="text-center py-4 text-gray-500">No recent activities</div>
       ) : (
-        recentActivities.slice(0, 4).map((activity: any, index: number) => (
+        myRecentActivities.slice(0, 4).map((activity: any, index: number) => (
           <div key={activity._id || index} className="border border-gray-300 rounded-xl p-5 flex gap-3 mb-4" style={{ background: `linear-gradient(90deg, ${COLORS.books.b3} 100%, ${COLORS.books.b1} 80%)` }}>
             <img src="src/assets/activity/Container (2).png" className="w-8 h-8" />
             <div>
               <h3 className="font-semibold text-sm">{activity.description || activity.action || "Activity"}</h3>
-              <p className="text-xs text-gray-500">{activity.timestamp ? new Date(activity.timestamp).toLocaleString() : "Unknown date"}</p>
+              <p className="text-xs text-gray-500">{activity.date ? new Date(activity.date).toLocaleString() : "Unknown date"}</p>
             </div>
           </div>
         ))

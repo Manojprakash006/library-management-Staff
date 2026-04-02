@@ -1,39 +1,36 @@
-import React from "react";
+import React, { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { COLORS, FONT } from "../../constant/Constant";
-interface Category {
-  name: string;
-  count: number;
-}
-
-interface Rack {
-  name: string;
-  used: number;
-  total: number;
-}
-
-const categories: Category[] = [
-  { name: "Computer Science", count: 10 },
-  { name: "Science", count: 6 },
-  { name: "Fiction", count: 5 },
-  { name: "Kids", count: 5 },
-  { name: "Non-Fiction", count: 5 },
-  { name: "Engineering", count: 3 },
-  { name: "Magazines", count: 2 },
-  { name: "Reference", count: 1 },
-];
-
-const racks: Rack[] = [
-  { name: "Rack 05", used: 6, total: 50 },
-  { name: "Rack 01", used: 5, total: 50 },
-  { name: "Rack 02", used: 5, total: 50 },
-  { name: "Rack 03", used: 5, total: 50 },
-  { name: "Rack 04", used: 5, total: 50 },
-  { name: "Rack 08", used: 5, total: 50 },
-  { name: "Rack 06", used: 3, total: 50 },
-  { name: "Rack 10", used: 3, total: 50 },
-];
+import { fetchBooksByCategory } from "../../store/features/booksByCategory/booksByCategoryThunks";
+import { fetchRackUtilization } from "../../store/features/rackUtilization/rackUtilizationThunks";
+import { fetchBooksStatusDistribution } from "../../store/features/booksStatusDistribution/booksStatusDistributionThunks";
+import { fetchMyContribution } from "../../store/features/myContribution/myContributionThunks";
+import { type RootState, type AppDispatch } from "../../store/store";
 
 const Analytics: React.FC = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { categories, isLoading: categoriesLoading, error: categoriesError } = useSelector(
+    (state: RootState) => state.booksByCategory
+  );
+  const { racks, isLoading: racksLoading, error: racksError } = useSelector(
+    (state: RootState) => state.rackUtilization
+  );
+  const { distribution, isLoading: distributionLoading, error: distributionError } = useSelector(
+    (state: RootState) => state.booksStatusDistribution
+  );
+  const { contribution, isLoading: contributionLoading, error: contributionError } = useSelector(
+    (state: RootState) => state.myContribution
+  );
+
+  useEffect(() => {
+    dispatch(fetchBooksByCategory());
+    dispatch(fetchRackUtilization());
+    dispatch(fetchBooksStatusDistribution());
+    dispatch(fetchMyContribution());
+  }, [dispatch]);
+
+  // Calculate max count for progress bar percentage
+  const maxCount = categories.length > 0 ? Math.max(...categories.map(c => c.count)) : 1;
   return (
     <div className="p-6 min-h-screen grid grid-cols-1 md:grid-cols-2 gap-6" style={{ fontFamily: FONT.f1 }}>
       <div  className=" rounded-xl shadow p-4">
@@ -45,21 +42,29 @@ const Analytics: React.FC = () => {
         </div>
 
         <div className="space-y-3">
-          {categories.map((cat) => (
-            <div key={cat.name}>
-              <div className="flex justify-between text-sm mb-1">
-                <span>{cat.name}</span>
-                <span className="text-gray-500">{cat.count} books</span>
+          {categoriesLoading ? (
+            <div className="text-center py-4">Loading...</div>
+          ) : categoriesError ? (
+            <div className="text-center py-4 text-red-500">Error: {categoriesError}</div>
+          ) : categories.length === 0 ? (
+            <div className="text-center py-4 text-gray-500">No categories found</div>
+          ) : (
+            categories.map((cat) => (
+              <div key={cat.category}>
+                <div className="flex justify-between text-sm mb-1">
+                  <span>{cat.category}</span>
+                  <span className="text-gray-500">{cat.count} books</span>
+                </div>
+                <div className="w-full h-2 rounded-full" style={{ background: COLORS.analytic.a2 }}>
+                  <div
+                    className="h-2 rounded-full"
+                    style={{ width: `${(cat.count / maxCount) * 100}%`,
+                  background: COLORS.analytic.a3 }}
+                  ></div>
+                </div>
               </div>
-              <div className="w-full  h-2 rounded-full" style={{ background: COLORS.analytic.a2 }}>
-                <div
-                  className="h-2 rounded-full"
-                  style={{ width: `${cat.count * 5}%`,
-                background: COLORS.analytic.a3 }}
-                ></div>
-              </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
       <div className=" rounded-xl shadow p-4">
@@ -71,26 +76,34 @@ const Analytics: React.FC = () => {
         </div>
 
         <div className="space-y-3">
-          {racks.map((rack) => {
-            const percent = (rack.used / rack.total) * 100;
+          {racksLoading ? (
+            <div className="text-center py-4">Loading...</div>
+          ) : racksError ? (
+            <div className="text-center py-4 text-red-500">Error: {racksError}</div>
+          ) : racks.length === 0 ? (
+            <div className="text-center py-4 text-gray-500">No racks found</div>
+          ) : (
+            racks.map((rack) => {
+              const percent = (rack.usedCount / rack.capacity) * 100;
 
-            return (
-              <div key={rack.name}>
-                <div className="flex justify-between text-sm mb-1">
-                  <span>{rack.name}</span>
-                  <span className="text-gray-500">
-                    {rack.used} / {rack.total}
-                  </span>
+              return (
+                <div key={rack.rackNumber}>
+                  <div className="flex justify-between text-sm mb-1">
+                    <span>{rack.rackNumber}</span>
+                    <span className="text-gray-500">
+                      {rack.usedCount} / {rack.capacity}
+                    </span>
+                  </div>
+                  <div className="w-full bg-gray-200 h-2 rounded-full">
+                    <div
+                      className="h-2 rounded-full"
+                      style={{ width: `${percent}%`, background: COLORS.analytic.a4 }}
+                    ></div>
+                  </div>
                 </div>
-                <div className="w-full bg-gray-200 h-2 rounded-full">
-                  <div
-                    className=" h-2 rounded-full"
-                    style={{ width: `${percent}%`, background: COLORS.analytic.a4 }}
-                  ></div>
-                </div>
-              </div>
-            );
-          })}
+              );
+            })
+          )}
         </div>
       </div>
       <div  >
@@ -102,28 +115,35 @@ const Analytics: React.FC = () => {
         </div>
 
         <div className="space-y-4">
-          <div className="flex justify-between items-center bg-green-50 p-3 rounded-lg">
-           <div className="flex items-center gap-2">
-            <img src="src\assets\analyticicon\Icon (1).png" alt="" />
-             <div>
-              <p className="font-medium">Available</p>
-              <p className="text-sm text-gray-600">Ready to issue</p>
-            </div>
-           </div>
-                
-            <span className="text-green-600 font-bold text-xl">30</span>
-          </div>
+          {distributionLoading ? (
+            <div className="text-center py-4">Loading...</div>
+          ) : distributionError ? (
+            <div className="text-center py-4 text-red-500">Error: {distributionError}</div>
+          ) : (
+            <>
+              <div className="flex justify-between items-center bg-green-50 p-3 rounded-lg">
+                <div className="flex items-center gap-2">
+                  <img src="src\assets\analyticicon\Icon (1).png" alt="" />
+                  <div>
+                    <p className="font-medium">Available</p>
+                    <p className="text-sm text-gray-600">Ready to issue</p>
+                  </div>
+                </div>
+                <span className="text-green-600 font-bold text-xl">{distribution.available}</span>
+              </div>
 
-          <div className="flex justify-between items-center bg-orange-50 p-3 rounded-lg">
-            <div className="flex items-center gap-2">              
-           <img src="src\assets\analyticicon\Icon (2).png" alt="" />
-            <div>
-              <p className="font-medium">Issued</p>
-              <p className="text-sm text-gray-600">Currently borrowed</p>
-            </div>
-            </div>
-            <span className="text-orange-600 font-bold text-xl">7</span>
-          </div>
+              <div className="flex justify-between items-center bg-orange-50 p-3 rounded-lg">
+                <div className="flex items-center gap-2">
+                  <img src="src\assets\analyticicon\Icon (2).png" alt="" />
+                  <div>
+                    <p className="font-medium">Issued</p>
+                    <p className="text-sm text-gray-600">Currently borrowed</p>
+                  </div>
+                </div>
+                <span className="text-orange-600 font-bold text-xl">{distribution.issued}</span>
+              </div>
+            </>
+          )}
         </div>
       </div>
       <div className="rounded-lg border border-gray-100">
@@ -135,32 +155,34 @@ const Analytics: React.FC = () => {
         </div>
 
         <div className="space-y-4 p-3">
-          <div className="flex justify-between items-center bg-blue-50 p-3 rounded-lg">
-            <div className="flex items-center gap-2" >
-              
-                <img src="src\assets\analyticicon\Icon (3).png" alt="" />
+          {contributionLoading ? (
+            <div className="text-center py-4">Loading...</div>
+          ) : contributionError ? (
+            <div className="text-center py-4 text-red-500">Error: {contributionError}</div>
+          ) : (
+            <>
+              <div className="flex justify-between items-center bg-blue-50 p-3 rounded-lg">
+                <div className="flex items-center gap-2" >
+                  <img src="src\assets\analyticicon\Icon (3).png" alt="" />
+                  <div>
+                    <p className="font-medium">todaysActivities</p>
+                  </div>
+                </div>
+                <span className="text-blue-600 font-bold text-xl">{contribution.todaysActivities}</span>
+              </div>
 
-            <div>
-              
-              <p className="font-medium">Books Added</p>
-              <p className="text-sm text-gray-600">Total contributions</p>
-            </div>
-            </div>
-            <span className="text-blue-600 font-bold text-xl">8</span>
-          </div>
-
-          <div className="flex justify-between items-center bg-purple-50 p-3 rounded-lg">
-            <div className="flex items-center gap-2">
-              <img src="src\assets\analyticicon\Icon (4).png" alt="" />  
-
-             <div>
-              <p className="font-medium">Total Activities</p>
-              <p className="text-sm text-gray-600">All time</p>
-            </div>
-            </div>
-            
-            <span className="text-purple-600 font-bold text-xl">4</span>
-          </div>
+              <div className="flex justify-between items-center bg-purple-50 p-3 rounded-lg">
+                <div className="flex items-center gap-2">
+                  <img src="src\assets\analyticicon\Icon (4).png" alt="" />
+                  <div>
+                    <p className="font-medium">Total Activities</p>
+                    <p className="text-sm text-gray-600">All time</p>
+                  </div>
+                </div>
+                <span className="text-purple-600 font-bold text-xl">{contribution.totalActivities}</span>
+              </div>
+            </>
+          )}
         </div>
       </div>
 

@@ -6,6 +6,11 @@ import libraryVisitsReducer from './slices/libraryVisitsSlice';
 import racksReducer from './slices/racksSlice';
 import rackDistributionReducer from './slices/rackDistributionSlice';
 import activityLogsReducer from './slices/activityLogsSlice';
+import booksByCategoryReducer from './slices/booksByCategorySlice';
+import rackUtilizationReducer from './slices/rackUtilizationSlice';
+import booksStatusDistributionReducer from './slices/booksStatusDistributionSlice';
+import myContributionReducer from './slices/myContributionSlice';
+import myProfileReducer from './slices/myProfileSlice';
 
 export const store = configureStore({
   reducer: {
@@ -16,6 +21,11 @@ export const store = configureStore({
     racks: racksReducer,
     rackDistribution: rackDistributionReducer,
     activityLogs: activityLogsReducer,
+    booksByCategory: booksByCategoryReducer,
+    rackUtilization: rackUtilizationReducer,
+    booksStatusDistribution: booksStatusDistributionReducer,
+    myContribution: myContributionReducer,
+    myProfile: myProfileReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
