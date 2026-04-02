@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
+import { Bell } from "lucide-react";
 import { COLORS, FONT } from "../../constant/Constant";
 import { fetchMyProfile } from "../../store/features/myProfile/myProfileThunks";
 import { logout } from "../../store/features/auth/authThunks";
@@ -8,6 +10,7 @@ import { type RootState, type AppDispatch } from "../../store/store";
 
 const Header = () => {
   const dispatch = useDispatch<AppDispatch>();
+  const navigate = useNavigate();
   const { profile } = useSelector((state: RootState) => state.myProfile);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
@@ -24,6 +27,10 @@ const Header = () => {
     toast.success("Logged out successfully!");
     dispatch(logout());
     setShowLogoutConfirm(false);
+  };
+
+  const handleBellClick = () => {
+    navigate('/notifications');
   };
 
   return (
@@ -47,11 +54,23 @@ const Header = () => {
             </div>
           </div>
         </div>
-        <button
-          onClick={() => setShowLogoutConfirm(true)}
-          className="bg-pink-500 px-3 sm:px-4 py-1 sm:py-2 rounded-xl hover:bg-pink-600 flex items-center">
-          <img src="src\assets\navbaricon\logouticon.png" alt="Logout" className="w-4 h-4 mr-2 inline " /> Logout
-        </button>
+
+        <div className="flex items-center gap-3">
+          {/* Notification Bell - Navigate to page */}
+          <button
+            onClick={handleBellClick}
+            className="relative p-2 rounded-full hover:bg-white/20 transition-colors"
+          >
+            <Bell className="w-5 h-5 sm:w-6 sm:h-6" />
+            
+          </button>
+
+          <button
+            onClick={() => setShowLogoutConfirm(true)}
+            className="bg-pink-500 px-3 sm:px-4 py-1 sm:py-2 rounded-xl hover:bg-pink-600 flex items-center">
+            <img src="src\assets\navbaricon\logouticon.png" alt="Logout" className="w-4 h-4 mr-2 inline " /> Logout
+          </button>
+        </div>
       </div>
 
       {/* Logout Confirmation Modal */}

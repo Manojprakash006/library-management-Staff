@@ -11,6 +11,7 @@ import Dashboard from './Pages/Dashboard/Dashboard'
 import Reading from './Pages/Reading/Reading'
 import Racks from './Pages/Racks/Rack'
 import Profile from './Pages/Profile/Profile'
+import Notifications from './Pages/Notifications/Notifications'
 
 const AppContent = () => {
   const { user, token } = useSelector((state: RootState) => state.auth);
@@ -29,6 +30,7 @@ const AppContent = () => {
         <Route path="activity" element={<Activity />} />
         <Route path="racks" element={<Racks />} />
         <Route path="profile" element={<Profile />} />
+        <Route path="notifications" element={<Notifications />} />
       </Route>
       <Route path="/login" element={!isAuthenticated ? <Login /> : <Navigate to="/dashboard" replace />} />
     </Routes>
