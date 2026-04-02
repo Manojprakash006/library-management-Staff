@@ -4,11 +4,15 @@ import { Outlet } from 'react-router-dom';
 
 const MainLayout = () => {
   return (
-    <>
-      <Header />
+    <div className="min-h-screen">
+      <div className="sticky top-0 z-50">
+        <Header />
+      </div>
       <Navbar />
-      <Outlet />
-    </>
+      <div className="overflow-auto">
+        <Outlet />
+      </div>
+    </div>
   );
 };
 

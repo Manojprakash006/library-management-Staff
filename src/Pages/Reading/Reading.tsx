@@ -98,15 +98,12 @@ const Reading = () => {
                 onChange={(e) => setMemberId(e.target.value)}
                 placeholder="Enter Member ID"
                 className="w-full  rounded border border-purple-100 px-3 py-2 text-sm" />
-              <button className="  px-4 rounded-lg" style={{ background: `linear-gradient(90deg, ${COLORS.search.s1} 0%, ${COLORS.search.s2} 100%)` }}>
-                Search
-              </button>
             </div>
           </div>
 
           <div>
             <label className="block text-sm font-medium mb-1" >
-              Book ID (Optional)
+              Book ID 
             </label>
             <div className="flex gap-2" style={{background:COLORS.books.b4}}>
               <input type="text"
@@ -117,18 +114,7 @@ const Reading = () => {
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium mb-1">
-              Notes (Optional)
-            </label>
-            <textarea
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Enter any notes"
-              className="w-full border border-purple-100 rounded px-3 py-2 text-sm"
-              rows={3}
-            />
-          </div>
+          
 
           <button
             onClick={handleCheckIn}
@@ -136,7 +122,7 @@ const Reading = () => {
             className="w-full text-white py-2 rounded-lg disabled:opacity-50"
             style={{ background: `linear-gradient(90deg, ${COLORS.search.s1} 0%, ${COLORS.search.s2} 100%)` }}
           >
-            {isLoading ? 'Processing...' : 'Check In Member'}
+            {isLoading ? 'Processing...' : 'Search Member or Book'}
           </button>
         </div>
         <div className="bg-purple-100 border border-purple-300 rounded-lg p-4" style={{background:COLORS.books.b2}}>

@@ -1,23 +1,16 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
+import { LayoutDashboard, BookOpen, Library, LayoutGrid, Activity, BarChart3, User } from "lucide-react";
 import { FONT, COLORS } from "../../constant/Constant";
 
-import dashboard from "../../assets/navbaricon/dashbord.png";
-import book from "../../assets/navbaricon/bookicon.png";
-import reading from "../../assets/navbaricon/readingicon.png";
-import racks from "../../assets/navbaricon/racks.png";
-import activity from "../../assets/navbaricon/activityicon.png";
-import analytics from "../../assets/navbaricon/analyticsicon.png";
-import profile from "../../assets/navbaricon/profileicon.png";
-
 const navItems = [
-  { name: "Dashboard", path: "/", icon: dashboard },
-  { name: "Books", path: "/books", icon: book },
-  { name: "Reading", path: "/reading", icon: reading },
-  { name: "Racks", path: "/racks", icon: racks },
-  { name: "Activity", path: "/activity", icon: activity },
-  { name: "Analytics", path: "/analytics", icon: analytics },
-  { name: "Profile", path: "/profile", icon: profile },
+  { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
+  { name: "Books", path: "/books", icon: BookOpen },
+  { name: "Reading", path: "/reading", icon: Library },
+  { name: "Racks", path: "/racks", icon: LayoutGrid },
+  { name: "Activity", path: "/activity", icon: Activity },
+  { name: "Analytics", path: "/analytics", icon: BarChart3 },
+  { name: "Profile", path: "/profile", icon: User },
 ];
 
 const Navbar = () => {
@@ -26,28 +19,32 @@ const Navbar = () => {
       style={{ fontFamily: FONT.f1, background: COLORS.books.b2 }}
       className="w-full flex justify-center px-2" >
       <div className="w-full md:w-[auto] mt-4 relative">
-        <div className="bg-[#ECECF0] rounded-full shadow px-2 py-2 flex items-center gap-2 overflow-x-auto scrollbar-hide">
+        <div className="bg-[#ECECF0] rounded-full shadow px-2 py-2 flex items-center justify-center gap-1 sm:gap-2 md:gap-3 overflow-x-auto scrollbar-hide">
 
-          {navItems.map((item) => (
-            <NavLink
-              key={item.name}
-              to={item.path}
-              className={({ isActive }) =>
-                `flex items-center justify-center md:justify-start gap-2 
-                 px-2 md:px-4 py-2 rounded-full
-                 min-w-[48px] md:min-w-fit
-                 text-[11px] md:text-sm font-medium transition
-                 ${isActive ? "bg-white text-black shadow" : "text-black"}`
-              }
-            >
-              <img
-                src={item.icon}
-                alt={item.name}
-                className="h-5 w-5 md:h-6 md:w-6"
-              />
-              <span className="hidden md:inline">{item.name}</span>
-            </NavLink>
-          ))}
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.name}
+                to={item.path}
+                end={item.path === "/"}
+                className={({ isActive }) =>
+                  `flex items-center justify-center gap-1 sm:gap-2 
+                   px-2 sm:px-3 md:px-4 py-2 rounded-full
+                   min-w-[44px] sm:min-w-[48px] md:min-w-fit
+                   text-[10px] sm:text-[11px] md:text-sm font-medium transition-all duration-200
+                   ${
+                     isActive
+                       ? "bg-white text-black shadow-md ring-2 ring-blue-500/20"
+                       : "text-gray-600 hover:bg-white/50 hover:text-gray-900"
+                   }`
+                }
+              >
+                <Icon className="h-4 w-4 sm:h-5 sm:w-5 md:h-5 md:w-5" />
+                <span className="hidden sm:inline">{item.name}</span>
+              </NavLink>
+            );
+          })}
 
         </div>
       </div>
