@@ -5,12 +5,14 @@ import BookDetails from "../../Components/dashbord/Bookdetail";
 import Rackbook from "../../Components/dashbord/Rackbook";
 import { fetchStatCards, fetchBooksAddedToday, fetchRecentActivities } from "../../store/features/dashboard/dashboardThunks";
 import { fetchRackDistribution } from "../../store/features/rackDistribution/rackDistributionThunks";
+import { fetchRackByNumber } from "../../store/features/racks/racksThunks";
 import { fetchMyActivityLogs } from "../../store/features/activityLogs/activityLogsThunks";
 import type { RootState, AppDispatch } from "../../store/store";
 
 const Dashboard: React.FC = () => {
 const [openBookDetails, setOpenBookDetails] = useState(false);
 const [showRack, setShowRack] = useState(false);
+const [selectedRackNumber, setSelectedRackNumber] = useState<string>("");
 const [selectedBook, setSelectedBook] = useState<any>(null);
 
   const dispatch = useDispatch<AppDispatch>();
@@ -129,7 +131,7 @@ const [selectedBook, setSelectedBook] = useState<any>(null);
 
   {/* List */}
   <div
-    className="space-y-4"
+    className="space-y-4 max-h-[300px] overflow-y-auto"
     style={{
       background: `linear-gradient(90deg, ${COLORS.books.b1} 0%, ${COLORS.books.b2} 100%)`,
     }}
@@ -177,7 +179,7 @@ const [selectedBook, setSelectedBook] = useState<any>(null);
         <p className="text-sm text-gray-500">Your last {myRecentActivities.length} actions</p>
       </div>
     </div>
-    <div className="space-y-10 gap-3 mb-4 px-4 py-5">
+    <div className="space-y-10 gap-3 mb-4 px-4 py-5 max-h-[300px] overflow-y-auto">
       {isActivityLogsLoading ? (
         <div className="text-center py-4">Loading...</div>
       ) : myRecentActivities.length === 0 ? (
@@ -205,7 +207,7 @@ const [selectedBook, setSelectedBook] = useState<any>(null);
         </p>
       </div>
     </div>
-    <div className="grid grid-cols-1 bg-white p-4 sm:grid-cols-2 gap-3">
+    <div className="grid grid-cols-1 bg-white p-4 sm:grid-cols-2 gap-3 max-h-[300px] overflow-y-auto">
       {isRackDistributionLoading ? (
         <div className="col-span-2 text-center py-4">Loading racks...</div>
       ) : rackDistribution.length === 0 ? (
@@ -218,7 +220,11 @@ const [selectedBook, setSelectedBook] = useState<any>(null);
           return (
             <div
               key={rack.rackNumber}
-              onClick={() => setShowRack(true)}
+              onClick={() => {
+                setSelectedRackNumber(rack.rackNumber);
+                dispatch(fetchRackByNumber(rack.rackNumber));
+                setShowRack(true);
+              }}
               className="relative border border-gray-300 rounded-xl p-4 cursor-pointer hover:shadow-lg transition-shadow"
               style={{ background: `linear-gradient(90deg, ${COLORS.books.b1} 0%, ${COLORS.books.b2} 100%)` }}>
               <div className="absolute top-3 right-3">
@@ -250,7 +256,7 @@ const [selectedBook, setSelectedBook] = useState<any>(null);
 
 {openBookDetails && selectedBook && (
   <BookDetails onClose={() => setOpenBookDetails(false)} book={selectedBook} />)}
-{showRack && <Rackbook onClose={() => setShowRack(false)} />}
+{showRack && <Rackbook onClose={() => setShowRack(false)} rackNumber={selectedRackNumber} />}
 
 
     </div>
