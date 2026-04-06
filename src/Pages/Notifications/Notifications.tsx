@@ -60,19 +60,22 @@ const Notifications: React.FC = () => {
   };
 
   const handleNotificationClick = (notification: Notification) => {
-    switch (notification.type) {
+    const type = notification.type?.toLowerCase() || '';
+    switch (type) {
       case 'book':
         navigate('/books');
         break;
       case 'issue':
       case 'return':
+      case 'overdue':
         navigate('/reading');
         break;
       case 'activity':
         navigate('/activity');
         break;
       default:
-        navigate('/dashboard');
+        // Do not navigate if the type is not specifically mapped
+        break;
     }
     if (!notification.read) {
       handleMarkAsRead(notification._id, notification.read);
