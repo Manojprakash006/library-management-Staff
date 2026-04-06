@@ -1,63 +1,33 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { FONT, COLORS } from '../../constant/Constant';
 import { CheckCheck, Circle, Bell } from 'lucide-react';
 import toast from 'react-hot-toast';
-
-interface Notification {
-  _id: string;
-  title: string;
-  message: string;
-  type: string;
-  read: boolean;
-  createdAt: string;
-}
+import {
+  fetchNotifications,
+  markNotificationAsRead,
+  markAllNotificationsAsRead,
+} from '../../store/features/notifications/notificationsThunks';
+import { type RootState, type AppDispatch } from '../../store/store';
+import { type Notification } from '../../store/features/notifications/notificationsService';
 
 const Notifications: React.FC = () => {
+  const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { notifications, unreadCount, isLoading } = useSelector(
+    (state: RootState) => state.notifications
+  );
 
-  // Fetch notifications from API
   useEffect(() => {
-    fetchNotifications();
-  }, []);
-
-  const fetchNotifications = async () => {
-    setIsLoading(true);
-    try {
-      const token = localStorage.getItem('staffToken');
-      const response = await fetch('/notifications/member/my-notifications', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      });
-      const data = await response.json();
-      if (data.success) {
-        setNotifications(data.data || []);
-      }
-    } catch (error) {
-      toast.error('Failed to fetch notifications');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    dispatch(fetchNotifications());
+  }, [dispatch]);
 
   const handleMarkAsRead = async (id: string, read: boolean) => {
     if (read) return;
     try {
-      const token = localStorage.getItem('staffToken');
-      await fetch(`/notifications/${id}/read`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      });
-      setNotifications(prev => 
-        prev.map(n => n._id === id ? { ...n, read: true } : n)
-      );
+      await dispatch(markNotificationAsRead(id)).unwrap();
+      toast.success('Marked as read');
     } catch {
       toast.error('Failed to mark as read');
     }
@@ -65,15 +35,7 @@ const Notifications: React.FC = () => {
 
   const handleMarkAllRead = async () => {
     try {
-      const token = localStorage.getItem('staffToken');
-      await fetch('/notifications/mark-all-read', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      });
-      setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+      await dispatch(markAllNotificationsAsRead()).unwrap();
       toast.success('All notifications marked as read');
     } catch {
       toast.error('Failed to mark all as read');
@@ -107,8 +69,6 @@ const Notifications: React.FC = () => {
       day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
     }).format(date);
   };
-
-  const unreadCount = notifications.filter(n => !n.read).length;
 
   return (
     <div className="p-4 sm:p-6 max-w-4xl mx-auto mt-2" style={{ fontFamily: FONT.f1 }}>

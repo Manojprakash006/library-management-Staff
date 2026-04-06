@@ -6,16 +6,19 @@ import { Bell } from "lucide-react";
 import { COLORS, FONT } from "../../constant/Constant";
 import { fetchMyProfile } from "../../store/features/myProfile/myProfileThunks";
 import { logout } from "../../store/features/auth/authThunks";
+import { fetchUnreadNotifications } from "../../store/features/notifications/notificationsThunks";
 import { type RootState, type AppDispatch } from "../../store/store";
 
 const Header = () => {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const { profile } = useSelector((state: RootState) => state.myProfile);
+  const { unreadCount } = useSelector((state: RootState) => state.notifications);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   useEffect(() => {
     dispatch(fetchMyProfile());
+    dispatch(fetchUnreadNotifications());
   }, [dispatch]);
 
   // Helper to get initials from fullName
@@ -62,7 +65,11 @@ const Header = () => {
             className="relative p-2 rounded-full hover:bg-white/20 transition-colors"
           >
             <Bell className="w-5 h-5 sm:w-6 sm:h-6" />
-            
+            {unreadCount > 0 && (
+              <span className="absolute top-0 right-0 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                {unreadCount > 9 ? '9+' : unreadCount}
+              </span>
+            )}
           </button>
 
           <button

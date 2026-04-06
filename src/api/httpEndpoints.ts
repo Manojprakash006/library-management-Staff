@@ -43,5 +43,12 @@ export const API_END_POINTS = {
   racks: {
     getAll: "/library/books/racks",
     getByNumber: "/library/books/racks/:rackNumber",
+  },
+
+  Notifications: {
+    getAll: "/library/members/notifications/member/unread",
+    get: "/library/members/notifications/member/my-notifications",
+    Read: "/library/members/notifications/:id/read",
+    markallread: "/library/members/notifications/mark-all-read",
   }
 };

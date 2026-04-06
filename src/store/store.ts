@@ -11,6 +11,7 @@ import rackUtilizationReducer from './slices/rackUtilizationSlice';
 import booksStatusDistributionReducer from './slices/booksStatusDistributionSlice';
 import myContributionReducer from './slices/myContributionSlice';
 import myProfileReducer from './slices/myProfileSlice';
+import notificationsReducer from './slices/notificationsSlice';
 
 export const store = configureStore({
   reducer: {
@@ -26,6 +27,7 @@ export const store = configureStore({
     booksStatusDistribution: booksStatusDistributionReducer,
     myContribution: myContributionReducer,
     myProfile: myProfileReducer,
+    notifications: notificationsReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
