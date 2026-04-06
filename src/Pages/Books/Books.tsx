@@ -70,7 +70,7 @@ const Books = () => {
         pages: formData.pages ? parseInt(formData.pages) : undefined,
         price: formData.price ? parseFloat(formData.price) : undefined,
         quantity: formData.quantity ? parseInt(formData.quantity) : 1,
-        rating: formData.rating ? parseInt(formData.rating) : 0,
+        rating: formData.rating !== "" ? Number(formData.rating) : undefined,
       };
       
       console.log('Sending POST request to:', API_END_POINTS.dashboard.books);
@@ -109,7 +109,11 @@ const Books = () => {
       console.error('Failed to add book:', error);
       console.error('Error response:', error.response);
       console.error('Error message:', error.message);
-      setNotification({ type: 'error', message: error.response?.data?.message || 'Failed to add book' })
+      
+      const responseMessage = error.response?.data?.message;
+      const displayMsg = Array.isArray(responseMessage) ? responseMessage.join(', ') : (responseMessage || 'Failed to add book');
+      
+      setNotification({ type: 'error', message: displayMsg })
       setTimeout(() => setNotification(null), 5000)
     } finally {
       setIsSubmitting(false);
