@@ -45,6 +45,7 @@ const Books = () => {
     status: "available",
     description: "",
     quantity: "1",
+    rating: "0",
   });
 
   const handleChange = (field: string, value: string) => {
@@ -69,6 +70,7 @@ const Books = () => {
         pages: formData.pages ? parseInt(formData.pages) : undefined,
         price: formData.price ? parseFloat(formData.price) : undefined,
         quantity: formData.quantity ? parseInt(formData.quantity) : 1,
+        rating: formData.rating ? parseInt(formData.rating) : 0,
       };
       
       console.log('Sending POST request to:', API_END_POINTS.dashboard.books);
@@ -101,6 +103,7 @@ const Books = () => {
         status: "available",
         description: "",
         quantity: "1",
+        rating: "0",
       });
     } catch (error: any) {
       console.error('Failed to add book:', error);
@@ -302,6 +305,19 @@ const Books = () => {
               value={formData.quantity}
               onChange={(e) => handleChange('quantity', e.target.value)}
               placeholder="e.g., 5"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium">Rating</label>
+            <input
+              type="number"
+              min="0"
+              max="5"
+              value={formData.rating}
+              onChange={(e) => handleChange('rating', e.target.value)}
+              placeholder="0-5"
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
             />
           </div>
