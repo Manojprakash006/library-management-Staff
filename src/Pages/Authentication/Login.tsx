@@ -10,7 +10,7 @@ function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showError, setShowError] = useState(false);
-  
+
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const { isLoading, error, user } = useSelector((state: RootState) => state.auth);
@@ -25,8 +25,8 @@ function Login() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setShowError(false);
-    
-    
+
+
     try {
       const result = await dispatch(login({ email, password })).unwrap();
       console.log("Login success:", result);
@@ -127,13 +127,13 @@ function Login() {
                   src="src/assets/navbaricon/profileicon.png"
                   className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2" alt="" />
 
-                <input 
+                <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter your email"
-                  className="w-full border p-2 pl-10 rounded mt-1" 
-                  required 
+                  className="w-full border p-2 pl-10 rounded mt-1"
+                  required
                 />
               </div>
             </div>
@@ -150,12 +150,12 @@ function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
-                  className="w-full border p-2 pl-10 rounded mt-1" 
-                  required 
+                  className="w-full border p-2 pl-10 rounded mt-1"
+                  required
                 />
               </div>
             </div>
-            <button 
+            <button
               type="submit"
               disabled={isLoading}
               className="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"

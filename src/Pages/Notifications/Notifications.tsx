@@ -20,7 +20,24 @@ const Notifications: React.FC = () => {
   );
 
   useEffect(() => {
+    // Initial fetch
     dispatch(fetchNotifications());
+
+    // Fetch on window focus (when user switches back to the tab)
+    const handleFocus = () => {
+      dispatch(fetchNotifications());
+    };
+    window.addEventListener('focus', handleFocus);
+
+    // Poll every 30 seconds for real-time feel
+    const interval = setInterval(() => {
+      dispatch(fetchNotifications());
+    }, 30000);
+
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      clearInterval(interval);
+    };
   }, [dispatch]);
 
   const handleMarkAsRead = async (id: string, read: boolean) => {
