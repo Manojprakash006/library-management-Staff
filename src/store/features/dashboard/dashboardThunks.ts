@@ -6,7 +6,6 @@ export const fetchStatCards = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const stats: any = await dashboardService.getStatCards();
-      console.log("Stat Cards Response: ", stats);
       
       // Service already extracted data, use directly
       return {
@@ -26,7 +25,6 @@ export const fetchBooksAddedToday = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const responseData: any = await dashboardService.getBooksAddedToday();
-      console.log("Books Added Today Response: ", responseData);
       
       return responseData?.data || [];
     } catch (error: any) {
@@ -40,7 +38,6 @@ export const fetchRecentActivities = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const responseData: any = await dashboardService.getRecentActivities();
-      console.log("Recent Activities Response: ", responseData);
       
       return responseData?.data || [];
     } catch (error: any) {
@@ -54,7 +51,6 @@ export const fetchRackDistribution = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const responseData: any = await dashboardService.getRackDistribution();
-      console.log("Rack Distribution Response: ", responseData);
       
       return responseData?.data || [];
     } catch (error: any) {

@@ -7,7 +7,6 @@ export const login = createAsyncThunk(
   async (credentials: LoginCredentials, { rejectWithValue }) => {
     try {
       const responseData: any = await authService.login(credentials);
-      console.log("Backend Login Response Payload: ", responseData);
 
       let token = responseData?.token || responseData?.accessToken || responseData?.data?.token || responseData?.data?.accessToken;
       let user = responseData?.user || responseData?.data?.user;
@@ -16,7 +15,6 @@ export const login = createAsyncThunk(
         token = responseData; // Just in case the remote sends raw token string
       }
 
-      console.log("Extracted Token:", token);
 
       if (token) {
         localStorage.setItem("staffToken", token);

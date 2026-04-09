@@ -10,7 +10,6 @@ const Activity: React.FC = () => {
     (state: RootState) => state.activityLogs
   );
 
-  console.log('Component state:', { totalActivitiesBooksAdded, todaysActivitiesBooksAdded, recentActivities, isLoading, error });
 
   useEffect(() => {
     dispatch(fetchMyActivityLogs());

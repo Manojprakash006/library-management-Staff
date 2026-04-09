@@ -29,12 +29,10 @@ const activityLogsSlice = createSlice({
         state.error = null;
       })
       .addCase(fetchMyActivityLogs.fulfilled, (state, action: PayloadAction<ActivitySummary>) => {
-        console.log('Thunk fulfilled with payload:', action.payload);
         state.isLoading = false;
         state.totalActivitiesBooksAdded = action.payload.totalActivitiesBooksAdded;
         state.todaysActivitiesBooksAdded = action.payload.todaysActivitiesBooksAdded;
         state.recentActivities = action.payload.recentActivities;
-        console.log('Updated state:', state);
       })
       .addCase(fetchMyActivityLogs.rejected, (state, action) => {
         state.isLoading = false;

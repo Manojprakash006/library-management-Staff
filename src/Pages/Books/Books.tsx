@@ -60,8 +60,6 @@ const Books = () => {
     }
 
     setIsSubmitting(true);
-    console.log('Submitting book data:', formData);
-    console.log('API endpoint:', API_END_POINTS.dashboard.books);
     
     try {
       const bookData = {
@@ -73,9 +71,7 @@ const Books = () => {
         rating: formData.rating !== "" ? Number(formData.rating) : undefined,
       };
       
-      console.log('Sending POST request to:', API_END_POINTS.dashboard.books);
-      const response = await httpClient.post(API_END_POINTS.dashboard.books, bookData);
-      console.log('API response:', response);
+      await httpClient.post(API_END_POINTS.dashboard.books, bookData);
       
       // Refresh books list
       dispatch(fetchBooksAddedToday());
@@ -107,8 +103,6 @@ const Books = () => {
       });
     } catch (error: any) {
       console.error('Failed to add book:', error);
-      console.error('Error response:', error.response);
-      console.error('Error message:', error.message);
       
       const responseMessage = error.response?.data?.message;
       const displayMsg = Array.isArray(responseMessage) ? responseMessage.join(', ') : (responseMessage || 'Failed to add book');

@@ -27,9 +27,6 @@ export interface ActivitySummary {
 
 const fetchMyActivityLogs = async (): Promise<ActivitySummary> => {
   const response = await httpClient.get(API_END_POINTS.dashboard.myActivityLogs);
-  console.log('API Response:', response);
-  console.log('Response data:', response.data);
-  console.log('Response data.data:', response.data?.data);
   return response.data?.data || { totalActivitiesBooksAdded: 0, todaysActivitiesBooksAdded: 0, recentActivities: [] };
 };
 

@@ -28,8 +28,7 @@ function Login() {
 
 
     try {
-      const result = await dispatch(login({ email, password })).unwrap();
-      console.log("Login success:", result);
+      await dispatch(login({ email, password })).unwrap();
       toast.success("Login successful!");
       navigate("/dashboard");
     } catch (error: any) {
