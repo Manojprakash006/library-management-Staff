@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { COLORS, FONT } from "../../constant/Constant";
 import Rackbook from "../../Components/dashbord/Rackbook";
@@ -12,8 +12,13 @@ const Rack: React.FC = () => {
   const [showRack, setShowRack] = useState(false);
   const [selectedRackNumber, setSelectedRackNumber] = useState<string | null>(null);
 
+  const hasFetchedRef = useRef(false);
+
   useEffect(() => {
-    dispatch(fetchRacks());
+    if (!hasFetchedRef.current) {
+      dispatch(fetchRacks());
+      hasFetchedRef.current = true;
+    }
   }, [dispatch]);
 
   const handleRackClick = (rackNumber: string) => {

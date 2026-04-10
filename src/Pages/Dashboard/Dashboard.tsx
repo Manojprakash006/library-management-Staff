@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { COLORS, FONT } from "../../constant/Constant";
 import BookDetails from "../../Components/dashbord/Bookdetail";
@@ -10,25 +10,25 @@ import { fetchMyActivityLogs } from "../../store/features/activityLogs/activityL
 import type { RootState, AppDispatch } from "../../store/store";
 
 const Dashboard: React.FC = () => {
-const [openBookDetails, setOpenBookDetails] = useState(false);
-const [showRack, setShowRack] = useState(false);
-const [selectedRackNumber, setSelectedRackNumber] = useState<string>("");
-const [selectedBook, setSelectedBook] = useState<any>(null);
+  const [openBookDetails, setOpenBookDetails] = useState(false);
+  const [showRack, setShowRack] = useState(false);
+  const [selectedRackNumber, setSelectedRackNumber] = useState<string>("");
+  const [selectedBook, setSelectedBook] = useState<any>(null);
 
   const dispatch = useDispatch<AppDispatch>();
-  const { 
-    totalBooks, 
-    availableBooks, 
-    issuedBooks, 
+  const {
+    totalBooks,
+    availableBooks,
+    issuedBooks,
     todayBookAdded,
     booksAddedToday,
     recentActivities,
-    isLoading 
+    isLoading
   } = useSelector((state: RootState) => state.dashboard);
-  
-  const { 
+
+  const {
     rackDistribution,
-    isLoading: isRackDistributionLoading 
+    isLoading: isRackDistributionLoading
   } = useSelector((state: RootState) => state.rackDistribution);
 
   const {
@@ -36,19 +36,28 @@ const [selectedBook, setSelectedBook] = useState<any>(null);
     isLoading: isActivityLogsLoading
   } = useSelector((state: RootState) => state.activityLogs);
 
+  const hasFetchedRef = useRef(false);
+
   useEffect(() => {
-    dispatch(fetchStatCards());
-    dispatch(fetchBooksAddedToday());
-    dispatch(fetchRecentActivities());
-    dispatch(fetchRackDistribution());
-    dispatch(fetchMyActivityLogs());
+    if (!hasFetchedRef.current) {
+      dispatch(fetchStatCards());
+      dispatch(fetchBooksAddedToday());
+      dispatch(fetchRecentActivities());
+      dispatch(fetchRackDistribution());
+      dispatch(fetchMyActivityLogs());
+      hasFetchedRef.current = true;
+    }
   }, [dispatch]);
 
 
+  const memoizedActivities = useMemo(() =>
+    myRecentActivities.slice(0, 4),
+    [myRecentActivities]);
+
   return (
-    
+
     <div className="p-6 bg-gray-100 min-h-screen" style={{ fontFamily: FONT.f1 }}>
-      
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 
         <div className="text-white p-5 rounded-xl shadow flex justify-between items-center"
@@ -101,162 +110,162 @@ const [selectedBook, setSelectedBook] = useState<any>(null);
         </div>
 
       </div>
-     <div
-  className="mt-6 rounded-xl shadow p-3 sm:p-4"
-  style={{ background: COLORS.books.b1 }}
->
-  {/* Header */}
-  <div
-    className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 rounded-xl p-3 sm:p-4 border border-gray-300 gap-3"
-    style={{
-      background: `linear-gradient(90deg, ${COLORS.books.b1} 0%, ${COLORS.books.b2} 100%)`,
-    }}
-  >
-    <div className="flex items-center gap-3">
-      <img src="src/assets/book/Container (1).png" className="w-10 h-10 sm:w-12 sm:h-12" />
-      <div>
-        <h2 className="font-semibold text-base sm:text-lg">Books Added Today</h2>
-        <p className="text-xs sm:text-sm text-gray-500">{isLoading ? "..." : `${booksAddedToday.length} book(s) added today`}</p>
-      </div>
-    </div>
-    <button
-      className="text-white px-3 py-1 rounded text-xs sm:text-sm"
-      style={{
-        background: `linear-gradient(90deg, ${COLORS.Dashboard.primary} 0%, ${COLORS.Dashboard.secondry} 100%)`,
-      }}
-    >
-      New Arrivals
-    </button>
-  </div>
-
-  {/* List */}
-  <div
-    className="space-y-4 max-h-[300px] overflow-y-auto"
-    style={{
-      background: `linear-gradient(90deg, ${COLORS.books.b1} 0%, ${COLORS.books.b2} 100%)`,
-    }}
-  >
-    {isLoading ? (
-      <div className="text-center py-4">Loading...</div>
-    ) : booksAddedToday.length === 0 ? (
-      <div className="text-center py-4 text-gray-500">No books added today</div>
-    ) : (
-      booksAddedToday.map((book: any, index: number) => (
-        <div key={book._id || index} className="border border-gray-300 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-          <div className="flex gap-3">
-            <img src="src/assets/book/Container (2).png" className="w-8 h-8 sm:w-9 sm:h-9" />
+      <div
+        className="mt-6 rounded-xl shadow p-3 sm:p-4"
+        style={{ background: COLORS.books.b1 }}
+      >
+        {/* Header */}
+        <div
+          className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 rounded-xl p-3 sm:p-4 border border-gray-300 gap-3"
+          style={{
+            background: `linear-gradient(90deg, ${COLORS.books.b1} 0%, ${COLORS.books.b2} 100%)`,
+          }}
+        >
+          <div className="flex items-center gap-3">
+            <img src="src/assets/book/Container (1).png" className="w-10 h-10 sm:w-12 sm:h-12" />
             <div>
-              <h3 className="font-semibold text-sm sm:text-base">{book.title || "Unknown Title"}</h3>
-              <p className="text-xs sm:text-sm text-gray-500">by {book.author || "Unknown Author"}</p>
-              <div className="flex flex-wrap gap-2 mt-2 text-[10px] sm:text-xs">
-                <span className="border px-2 py-1 border-gray-300">Rack {book.rackNumber || "N/A"} / Shelf {book.shelfNumber || "N/A"}</span>
-                <span className="px-2 py-1 border border-gray-300">{book.category || "Uncategorized"}</span>
-              </div>
+              <h2 className="font-semibold text-base sm:text-lg">Books Added Today</h2>
+              <p className="text-xs sm:text-sm text-gray-500">{isLoading ? "..." : `${booksAddedToday.length} book(s) added today`}</p>
             </div>
           </div>
           <button
-            onClick={() => {
-              setSelectedBook(book);
-              setOpenBookDetails(true);
+            className="text-white px-3 py-1 rounded text-xs sm:text-sm"
+            style={{
+              background: `linear-gradient(90deg, ${COLORS.Dashboard.primary} 0%, ${COLORS.Dashboard.secondry} 100%)`,
             }}
-            className="border border-gray-300 px-3 py-1 rounded"
           >
-            <img src="src/assets/book/Icon (1).png" className="w-5 h-5 sm:w-6 sm:h-6" />
+            New Arrivals
           </button>
         </div>
-      ))
-    )}
-  </div>
-</div>
+
+        {/* List */}
+        <div
+          className="space-y-4 max-h-[300px] overflow-y-auto"
+          style={{
+            background: `linear-gradient(90deg, ${COLORS.books.b1} 0%, ${COLORS.books.b2} 100%)`,
+          }}
+        >
+          {isLoading ? (
+            <div className="text-center py-4">Loading...</div>
+          ) : booksAddedToday.length === 0 ? (
+            <div className="text-center py-4 text-gray-500">No books added today</div>
+          ) : (
+            booksAddedToday.map((book: any, index: number) => (
+              <div key={book._id || index} className="border border-gray-300 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div className="flex gap-3">
+                  <img src="src/assets/book/Container (2).png" className="w-8 h-8 sm:w-9 sm:h-9" />
+                  <div>
+                    <h3 className="font-semibold text-sm sm:text-base">{book.title || "Unknown Title"}</h3>
+                    <p className="text-xs sm:text-sm text-gray-500">by {book.author || "Unknown Author"}</p>
+                    <div className="flex flex-wrap gap-2 mt-2 text-[10px] sm:text-xs">
+                      <span className="border px-2 py-1 border-gray-300">Rack {book.rackNumber || "N/A"} / Shelf {book.shelfNumber || "N/A"}</span>
+                      <span className="px-2 py-1 border border-gray-300">{book.category || "Uncategorized"}</span>
+                    </div>
+                  </div>
+                </div>
+                <button
+                  onClick={() => {
+                    setSelectedBook(book);
+                    setOpenBookDetails(true);
+                  }}
+                  className="border border-gray-300 px-3 py-1 rounded"
+                >
+                  <img src="src/assets/book/Icon (1).png" className="w-5 h-5 sm:w-6 sm:h-6" />
+                </button>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
       <div className="mt-6  grid  grid-cols-1 lg:grid-cols-2 gap-5">
 
-  <div   className="border border-gray-200 rounded-xl  bg-white " >
+        <div className="border border-gray-200 rounded-xl  bg-white " >
 
-    <div  className="rounded-xl flex border border-gray-200 p-4 shadow gap-2 mb-4" style={{ background: `linear-gradient(90deg, ${COLORS.books.b3} 100%, ${COLORS.books.b1} 80%)` }} >
-      <img src="src/assets/activity/Container (1).png" className="w-10 h-10" />
-      <div>
-        <h2 className="font-bold">My Recent Activities</h2>
-        <p className="text-sm text-gray-500">Your last {myRecentActivities.length} actions</p>
-      </div>
-    </div>
-    <div className="space-y-10 gap-3 mb-4 px-4 py-5 max-h-[300px] overflow-y-auto">
-      {isActivityLogsLoading ? (
-        <div className="text-center py-4">Loading...</div>
-      ) : myRecentActivities.length === 0 ? (
-        <div className="text-center py-4 text-gray-500">No recent activities</div>
-      ) : (
-        myRecentActivities.slice(0, 4).map((activity: any, index: number) => (
-          <div key={activity._id || index} className="border border-gray-300 rounded-xl p-5 flex gap-3 mb-4" style={{ background: `linear-gradient(90deg, ${COLORS.books.b3} 100%, ${COLORS.books.b1} 80%)` }}>
-            <img src="src/assets/activity/Container (2).png" className="w-8 h-8" />
+          <div className="rounded-xl flex border border-gray-200 p-4 shadow gap-2 mb-4" style={{ background: `linear-gradient(90deg, ${COLORS.books.b3} 100%, ${COLORS.books.b1} 80%)` }} >
+            <img src="src/assets/activity/Container (1).png" className="w-10 h-10" />
             <div>
-              <h3 className="font-semibold text-sm">{activity.description || activity.action || "Activity"}</h3>
-              <p className="text-xs text-gray-500">{activity.date ? new Date(activity.date).toLocaleString() : "Unknown date"}</p>
+              <h2 className="font-bold">My Recent Activities</h2>
+              <p className="text-sm text-gray-500">Your last {myRecentActivities.length} actions</p>
             </div>
           </div>
-        ))
-      )}
-    </div>
-  </div>
-  <div className="rounded-xl bg-white shadow">
-    <div className="flex p-4 gap-2" style={{ background: COLORS.books.b1 }}>
-      <img src="src/assets/racks/Container (1).png" className="w-10 h-10" />
-      <div>
-        <h2 className="font-semibold">Rack Distribution</h2>
-        <p className="text-sm text-gray-500">
-          {isRackDistributionLoading ? "Loading..." : `${rackDistribution.length} rack(s) available`}
-        </p>
-      </div>
-    </div>
-    <div className="grid grid-cols-1 bg-white p-4 sm:grid-cols-2 gap-3 max-h-[300px] overflow-y-auto">
-      {isRackDistributionLoading ? (
-        <div className="col-span-2 text-center py-4">Loading racks...</div>
-      ) : rackDistribution.length === 0 ? (
-        <div className="col-span-2 text-center py-4 text-gray-500">No racks available</div>
-      ) : (
-        rackDistribution.map((rack) => {
-          const capacityPercent = rack.capacity > 0 
-            ? Math.round((rack.totalBooks / rack.capacity) * 100) 
-            : 0;
-          return (
-            <div
-              key={rack.rackNumber}
-              onClick={() => {
-                setSelectedRackNumber(rack.rackNumber);
-                dispatch(fetchRackByNumber(rack.rackNumber));
-                setShowRack(true);
-              }}
-              className="relative border border-gray-300 rounded-xl p-4 cursor-pointer hover:shadow-lg transition-shadow"
-              style={{ background: `linear-gradient(90deg, ${COLORS.books.b1} 0%, ${COLORS.books.b2} 100%)` }}>
-              <div className="absolute top-3 right-3">
-                <img
-                  src="src/assets/racks/Container (2).png"
-                  className="w-10 h-10"/>
-              </div>
-              <h3 className="font-semibold text-lg">Rack {rack.rackNumber}</h3>
-              <h1 className="text-4xl font-bold text-indigo-600 mt-2">{rack.totalBooks}</h1>
-              <p className="text-sm text-gray-500">/ {rack.capacity} capacity</p>
-              <div className="w-full bg-gray-200 rounded-full h-2 mt-3">
-                <div 
-                  className="bg-purple-500 h-2 rounded-full transition-all duration-300"
-                  style={{ width: `${capacityPercent}%` }}>
+          <div className="space-y-10 gap-3 mb-4 px-4 py-5 max-h-[300px] overflow-y-auto">
+            {isActivityLogsLoading ? (
+              <div className="text-center py-4">Loading...</div>
+            ) : memoizedActivities.length === 0 ? (
+              <div className="text-center py-4 text-gray-500">No recent activities</div>
+            ) : (
+              memoizedActivities.map((activity: any, index: number) => (
+                <div key={activity._id || index} className="border border-gray-300 rounded-xl p-5 flex gap-3 mb-4" style={{ background: `linear-gradient(90deg, ${COLORS.books.b3} 100%, ${COLORS.books.b1} 80%)` }}>
+                  <img src="src/assets/activity/Container (2).png" className="w-8 h-8" />
+                  <div>
+                    <h3 className="font-semibold text-sm">{activity.description || activity.action || "Activity"}</h3>
+                    <p className="text-xs text-gray-500">{activity.date ? new Date(activity.date).toLocaleString() : "Unknown date"}</p>
+                  </div>
                 </div>
-              </div>
-              <div className="flex items-center gap-2 mt-3 text-sm text-gray-600">
-                <img src="src/assets/profile/Icon (3).png" className="w-4 h-4"/>
-                <span>{rack.location || 'Unknown Location'}</span>
-              </div>
+              ))
+            )}
+          </div>
+        </div>
+        <div className="rounded-xl bg-white shadow">
+          <div className="flex p-4 gap-2" style={{ background: COLORS.books.b1 }}>
+            <img src="src/assets/racks/Container (1).png" className="w-10 h-10" />
+            <div>
+              <h2 className="font-semibold">Rack Distribution</h2>
+              <p className="text-sm text-gray-500">
+                {isRackDistributionLoading ? "Loading..." : `${rackDistribution.length} rack(s) available`}
+              </p>
             </div>
-          );
-        })
-      )}
-    </div>
-  </div>
+          </div>
+          <div className="grid grid-cols-1 bg-white p-4 sm:grid-cols-2 gap-3 max-h-[300px] overflow-y-auto">
+            {isRackDistributionLoading ? (
+              <div className="col-span-2 text-center py-4">Loading racks...</div>
+            ) : rackDistribution.length === 0 ? (
+              <div className="col-span-2 text-center py-4 text-gray-500">No racks available</div>
+            ) : (
+              rackDistribution.map((rack) => {
+                const capacityPercent = rack.capacity > 0
+                  ? Math.round((rack.totalBooks / rack.capacity) * 100)
+                  : 0;
+                return (
+                  <div
+                    key={rack.rackNumber}
+                    onClick={() => {
+                      setSelectedRackNumber(rack.rackNumber);
+                      dispatch(fetchRackByNumber(rack.rackNumber));
+                      setShowRack(true);
+                    }}
+                    className="relative border border-gray-300 rounded-xl p-4 cursor-pointer hover:shadow-lg transition-shadow"
+                    style={{ background: `linear-gradient(90deg, ${COLORS.books.b1} 0%, ${COLORS.books.b2} 100%)` }}>
+                    <div className="absolute top-3 right-3">
+                      <img
+                        src="src/assets/racks/Container (2).png"
+                        className="w-10 h-10" />
+                    </div>
+                    <h3 className="font-semibold text-lg">Rack {rack.rackNumber}</h3>
+                    <h1 className="text-4xl font-bold text-indigo-600 mt-2">{rack.totalBooks}</h1>
+                    <p className="text-sm text-gray-500">/ {rack.capacity} capacity</p>
+                    <div className="w-full bg-gray-200 rounded-full h-2 mt-3">
+                      <div
+                        className="bg-purple-500 h-2 rounded-full transition-all duration-300"
+                        style={{ width: `${capacityPercent}%` }}>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 mt-3 text-sm text-gray-600">
+                      <img src="src/assets/profile/Icon (3).png" className="w-4 h-4" />
+                      <span>{rack.location || 'Unknown Location'}</span>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
 
-</div>
+      </div>
 
-{openBookDetails && selectedBook && (
-  <BookDetails onClose={() => setOpenBookDetails(false)} book={selectedBook} />)}
-{showRack && <Rackbook onClose={() => setShowRack(false)} rackNumber={selectedRackNumber} />}
+      {openBookDetails && selectedBook && (
+        <BookDetails onClose={() => setOpenBookDetails(false)} book={selectedBook} />)}
+      {showRack && <Rackbook onClose={() => setShowRack(false)} rackNumber={selectedRackNumber} />}
 
 
     </div>

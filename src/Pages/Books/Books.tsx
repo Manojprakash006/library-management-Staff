@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef, useMemo } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { COLORS ,FONT } from '../../constant/Constant'
 import BookDetails from '../../Components/dashbord/Bookdetail';
@@ -7,18 +7,37 @@ import Issueddetail from '../../Components/book/Issueddetail';
 import httpClient from '../../api/httpClient';
 import { API_END_POINTS } from '../../api/httpEndpoints';
 import { fetchBooks, fetchBooksAddedToday } from '../../store/features/books/booksThunks'
+import { setPagination } from '../../store/slices/booksSlice'
 import type { RootState, AppDispatch } from '../../store/store'
 import type { Book } from '../../store/features/books/booksService'
+import Pagination from '../../Components/shared/Pagination';
 
 const Books = () => {
   const dispatch = useDispatch<AppDispatch>()
-  const { books, isLoading } = useSelector((state: RootState) => state.books)
+  const { books, isLoading, page, limit, total, totalPages } = useSelector((state: RootState) => state.books)
 
   const [notification, setNotification] = useState<{type: 'success' | 'error', message: string} | null>(null)
+  const [search, setSearch] = useState("");
+
+  const lastFetchRef = useRef<{page:number, limit:number}>({page: 0, limit: 0});
 
   useEffect(() => {
-    dispatch(fetchBooksAddedToday())
-  }, [dispatch])
+    const lastFetch = lastFetchRef.current;
+    if (lastFetch.page !== page || lastFetch.limit !== limit) {
+      dispatch(fetchBooks({ page, limit }));
+      lastFetchRef.current = { page, limit };
+    }
+  }, [dispatch, page, limit])
+
+  const filteredBooks = useMemo(() => {
+    if (!search) return books;
+    const lowerSearch = search.toLowerCase();
+    return books.filter(book => 
+      book.title.toLowerCase().includes(lowerSearch) || 
+      book.author.toLowerCase().includes(lowerSearch) ||
+      (book.bookId && book.bookId.toLowerCase().includes(lowerSearch))
+    );
+  }, [books, search]);
 
   // const [showissued, setShowissued] = useState(false);
   const [Bookavailabledetail,setBookavailabledetail]=useState(false);
@@ -71,10 +90,10 @@ const Books = () => {
         rating: formData.rating !== "" ? Number(formData.rating) : undefined,
       };
       
-      await httpClient.post(API_END_POINTS.dashboard.books, bookData);
+      await httpClient.post(API_END_POINTS.books.create, bookData);
       
       // Refresh books list
-      dispatch(fetchBooksAddedToday());
+      dispatch(fetchBooks({ page, limit }));
       
       setNotification({ type: 'success', message: 'Book added successfully!' })
       setTimeout(() => setNotification(null), 3000)
@@ -125,8 +144,8 @@ const Books = () => {
       )}
       <div className="p-4 rounded-xl mb-4 flex justify-between items-center" style={{ background: `linear-gradient(90deg, ${COLORS.books.b1} 90%, ${COLORS.books.b2} 10%)` }} >
         <div>
-          <h2 className="font-bold text-lg">Books Added Today</h2>
-          <p className="text-sm text-gray-500">{books.length} book(s) in library</p>
+          <h2 className="font-bold text-lg">Book Management</h2>
+          <p className="text-sm text-gray-500">{total} book(s) in library</p>
         </div>
         <button className="bg-purple-600 text-white px-3 py-1 rounded text-sm">
           New Arrivals
@@ -357,6 +376,16 @@ const Books = () => {
 
       </div>
       <div className="m-3">
+        <div className="mb-4">
+          <input
+            type="text"
+            placeholder="Search books by title, author, or ID..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500"
+            style={{ background: COLORS.books.b4 }}
+          />
+        </div>
         <div>
           <div className="flex border border-gray-200 rounded-xl items-start sm:items-center gap-3 mb-6" style={{ background: COLORS.books.b1 }}>
             <div className="text-white p-3 rounded-xl">
@@ -365,18 +394,18 @@ const Books = () => {
             <div>
               <h1 className="text-xl font-bold">Book List</h1>
               <p className="text-sm text-gray-500">
-                {isLoading ? 'Loading...' : `${books.length} books in library`}
+                {isLoading ? 'Loading...' : `${filteredBooks.length} books found`}
               </p>
             </div>
           </div>
           
           {isLoading && <p className="text-center py-4">Loading books...</p>}
           
-          {!isLoading && books.length === 0 && (
-            <p className="text-center py-4 text-gray-500">No books found. Add a book to get started.</p>
+          {!isLoading && filteredBooks.length === 0 && (
+            <p className="text-center py-4 text-gray-500">No books found.</p>
           )}
           
-          {!isLoading && books.map((book: Book) => (
+          {!isLoading && filteredBooks.map((book: Book) => (
             <div key={book._id} className="border border-blue-100 rounded-xl p-4 mb-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4"
               style={{ background: COLORS.books.b4 }}>
               <div className="flex gap-4 w-full">
@@ -406,6 +435,14 @@ const Books = () => {
               </div>
             </div>
           ))}
+
+          <Pagination
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={(newPage) => dispatch(setPagination({ page: newPage, limit }))}
+            totalEntries={total}
+            limit={limit}
+          />
         </div>
       </div>
       {issueddetailOpen && selectedBook && <Issueddetail onClose={() => setIssueddetailOpen(false)} book={selectedBook} />}

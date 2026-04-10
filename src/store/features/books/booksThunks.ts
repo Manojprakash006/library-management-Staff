@@ -1,11 +1,11 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import booksService, { type Book } from './booksService';
 
-export const fetchBooks = createAsyncThunk<Book[], void>(
+export const fetchBooks = createAsyncThunk<any, any>(
   'books/fetchBooks',
-  async (_, { rejectWithValue }) => {
+  async (params, { rejectWithValue }) => {
     try {
-      const books = await booksService.fetchBooks();
+      const books = await booksService.fetchBooks(params);
       return books;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch books');

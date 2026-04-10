@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FONT, COLORS } from "../../constant/Constant";
 import { fetchMyProfile } from "../../store/features/myProfile/myProfileThunks";
@@ -10,8 +10,13 @@ const Profile: React.FC = () => {
     (state: RootState) => state.myProfile
   );
 
+  const hasFetchedRef = useRef(false);
+
   useEffect(() => {
-    dispatch(fetchMyProfile());
+    if (!hasFetchedRef.current) {
+      dispatch(fetchMyProfile());
+      hasFetchedRef.current = true;
+    }
   }, [dispatch]);
 
   // Helper to get initials from name
@@ -28,6 +33,20 @@ const Profile: React.FC = () => {
       day: "numeric",
     });
   };
+
+  const profileDetails = useMemo(() => {
+    if (!profile) return [];
+    return [
+      { icon: "Icon (1).png", label: "Email", value: profile.email || "N/A" },
+      { icon: "Icon (5).png", label: "Qualification", value: profile.qualification || "N/A" },
+      { icon: "Icon (2).png", label: "Phone", value: profile.phone || "N/A" },
+      { icon: "Icon (6).png", label: "Department", value: profile.department || "N/A" },
+      { icon: "Icon (3).png", label: "Address", value: profile.address || "N/A" },
+      { icon: "Icon (7).png", label: "Shift", value: profile.shift || "N/A" },
+      { icon: "Icon (4).png", label: "Emergency Contact", value: profile.emergencyContact || "N/A" },
+      { icon: "Icon (8).png", label: "Join Date", value: formatDate(profile.joinDate) },
+    ];
+  }, [profile]);
 
   if (isLoading) {
     return (
@@ -58,17 +77,6 @@ const Profile: React.FC = () => {
       </div>
     );
   }
-
-  const profileDetails = [
-    { icon: "Icon (1).png", label: "Email", value: profile.email || "N/A" },
-    { icon: "Icon (5).png", label: "Qualification", value: profile.qualification || "N/A" },
-    { icon: "Icon (2).png", label: "Phone", value: profile.phone || "N/A" },
-    { icon: "Icon (6).png", label: "Department", value: profile.department || "N/A" },
-    { icon: "Icon (3).png", label: "Address", value: profile.address || "N/A" },
-    { icon: "Icon (7).png", label: "Shift", value: profile.shift || "N/A" },
-    { icon: "Icon (4).png", label: "Emergency Contact", value: profile.emergencyContact || "N/A" },
-    { icon: "Icon (8).png", label: "Join Date", value: formatDate(profile.joinDate) },
-  ];
   return (
     <div className="p-6 min-h-screen space-y-6" style={{ fontFamily: FONT.f1 }}>
 

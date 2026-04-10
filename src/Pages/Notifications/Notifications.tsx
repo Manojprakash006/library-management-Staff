@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import React, { useEffect, useRef, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { FONT, COLORS } from '../../constant/Constant';
@@ -19,9 +19,14 @@ const Notifications: React.FC = () => {
     (state: RootState) => state.notifications
   );
 
+  const hasFetchedRef = useRef(false);
+
   useEffect(() => {
     // Initial fetch
-    dispatch(fetchNotifications());
+    if (!hasFetchedRef.current) {
+      dispatch(fetchNotifications());
+      hasFetchedRef.current = true;
+    }
 
     // Fetch on window focus (when user switches back to the tab)
     const handleFocus = () => {

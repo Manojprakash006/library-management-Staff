@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { COLORS, FONT } from "../../constant/Constant";
 import { fetchMyActivityLogs } from "../../store/features/activityLogs/activityLogsThunks";
@@ -10,9 +10,13 @@ const Activity: React.FC = () => {
     (state: RootState) => state.activityLogs
   );
 
+  const hasFetchedRef = useRef(false);
 
   useEffect(() => {
-    dispatch(fetchMyActivityLogs());
+    if (!hasFetchedRef.current) {
+      dispatch(fetchMyActivityLogs());
+      hasFetchedRef.current = true;
+    }
   }, [dispatch]);
 
   if (isLoading) {

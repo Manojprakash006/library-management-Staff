@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { COLORS, FONT } from "../../constant/Constant";
 import { fetchBooksByCategory } from "../../store/features/booksByCategory/booksByCategoryThunks";
@@ -22,15 +22,22 @@ const Analytics: React.FC = () => {
     (state: RootState) => state.myContribution
   );
 
+  const hasFetchedRef = useRef(false);
+
   useEffect(() => {
-    dispatch(fetchBooksByCategory());
-    dispatch(fetchRackUtilization());
-    dispatch(fetchBooksStatusDistribution());
-    dispatch(fetchMyContribution());
+    if (!hasFetchedRef.current) {
+      dispatch(fetchBooksByCategory());
+      dispatch(fetchRackUtilization());
+      dispatch(fetchBooksStatusDistribution());
+      dispatch(fetchMyContribution());
+      hasFetchedRef.current = true;
+    }
   }, [dispatch]);
 
   // Calculate max count for progress bar percentage
-  const maxCount = categories.length > 0 ? Math.max(...categories.map(c => c.count)) : 1;
+  const maxCount = useMemo(() => 
+    categories.length > 0 ? Math.max(...categories.map(c => c.count)) : 1,
+  [categories]);
   return (
     <div className="p-6 min-h-screen grid grid-cols-1 md:grid-cols-2 gap-6" style={{ fontFamily: FONT.f1 }}>
       <div  className=" rounded-xl shadow p-4">

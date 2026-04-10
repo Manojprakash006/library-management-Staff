@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef, useMemo } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { COLORS, FONT } from '../../constant/Constant';
 import { fetchTodaysVisitors, checkInMember } from '../../store/features/libraryVisits/libraryVisitsThunks'
@@ -14,8 +14,13 @@ const Reading = () => {
   const [notes, setNotes] = useState("");
   const [notification, setNotification] = useState<{type: 'success' | 'error', message: string} | null>(null)
 
+  const hasFetchedRef = useRef(false);
+
   useEffect(() => {
-    dispatch(fetchTodaysVisitors())
+    if (!hasFetchedRef.current) {
+      dispatch(fetchTodaysVisitors())
+      hasFetchedRef.current = true;
+    }
   }, [dispatch])
 
   const handleCheckIn = async () => {

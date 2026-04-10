@@ -26,9 +26,9 @@ export interface Book {
   updatedAt?: string;
 }
 
-const fetchBooks = async (): Promise<Book[]> => {
-  const response = await httpClient.get(API_END_POINTS.dashboard.books);
-  return response.data?.data || [];
+const fetchBooks = async (params: any = {}): Promise<any> => {
+  const response = await httpClient.get(API_END_POINTS.books.getAll, params);
+  return response.data;
 };
 
 const fetchBooksAddedToday = async (): Promise<Book[]> => {
