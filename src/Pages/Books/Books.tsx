@@ -18,16 +18,21 @@ const Books = () => {
 
   const [notification, setNotification] = useState<{type: 'success' | 'error', message: string} | null>(null)
   const [search, setSearch] = useState("");
-
-  const lastFetchRef = useRef<{page:number, limit:number}>({page: 0, limit: 0});
+  const [viewMode, setViewMode] = useState<'all' | 'newArrivals'>('newArrivals');
+  const lastFetchRef = useRef<{page:number, limit:number, mode: 'all' | 'newArrivals'}>({page: 0, limit: 0, mode: 'all'});
 
   useEffect(() => {
     const lastFetch = lastFetchRef.current;
-    if (lastFetch.page !== page || lastFetch.limit !== limit) {
-      dispatch(fetchBooks({ page, limit }));
-      lastFetchRef.current = { page, limit };
+    if (viewMode === 'all') {
+      if (lastFetch.page !== page || lastFetch.limit !== limit || lastFetch.mode !== 'all') {
+        dispatch(fetchBooks({ page, limit }));
+        lastFetchRef.current = { page, limit, mode: 'all' };
+      }
+    } else if (lastFetch.mode !== 'newArrivals') {
+      dispatch(fetchBooksAddedToday());
+      lastFetchRef.current = { ...lastFetch, mode: 'newArrivals' };
     }
-  }, [dispatch, page, limit])
+  }, [dispatch, page, limit, viewMode])
 
   const filteredBooks = useMemo(() => {
     if (!search) return books;
@@ -93,7 +98,11 @@ const Books = () => {
       await httpClient.post(API_END_POINTS.books.create, bookData);
       
       // Refresh books list
-      dispatch(fetchBooks({ page, limit }));
+      if (viewMode === 'all') {
+        dispatch(fetchBooks({ page, limit }));
+      } else {
+        dispatch(fetchBooksAddedToday());
+      }
       
       setNotification({ type: 'success', message: 'Book added successfully!' })
       setTimeout(() => setNotification(null), 3000)
@@ -144,11 +153,19 @@ const Books = () => {
       )}
       <div className="p-4 rounded-xl mb-4 flex justify-between items-center" style={{ background: `linear-gradient(90deg, ${COLORS.books.b1} 90%, ${COLORS.books.b2} 10%)` }} >
         <div>
-          <h2 className="font-bold text-lg">Book Management</h2>
-          <p className="text-sm text-gray-500">{total} book(s) in library</p>
+          <h2 className="font-bold text-lg">{viewMode === 'all' ? 'Book Management' : 'New Arrivals'}</h2>
+          <p className="text-sm text-gray-500">
+            {viewMode === 'all' 
+              ? `${total} book(s) in library` 
+              : `${total} book(s) added today`
+            }
+          </p>
         </div>
-        <button className="bg-purple-600 text-white px-3 py-1 rounded text-sm">
-          New Arrivals
+        <button 
+          className={`${viewMode === 'newArrivals' ? 'bg-orange-500' : 'bg-purple-600'} text-white px-3 py-1 rounded text-sm hover:opacity-90 transition-all shadow-sm font-medium`}
+          onClick={() => setViewMode(viewMode === 'all' ? 'newArrivals' : 'all')}
+        >
+          {viewMode === 'all' ? 'New Arrivals' : 'View All Books'}
         </button>
       </div>
       <div className="bg-white p-6 rounded-xl shadow">
@@ -392,9 +409,9 @@ const Books = () => {
               <img src="src/assets/book/bookreed.png" alt="" className="w-15 h-15 " />
             </div>
             <div>
-              <h1 className="text-xl font-bold">Book List</h1>
+              <h1 className="text-xl font-bold">{viewMode === 'all' ? 'Book List' : 'Today\'s New Arrivals'}</h1>
               <p className="text-sm text-gray-500">
-                {isLoading ? 'Loading...' : `${filteredBooks.length} books found`}
+                {isLoading ? 'Loading...' : `${filteredBooks.length} book(s) ${viewMode === 'all' ? 'found' : 'added today'}`}
               </p>
             </div>
           </div>

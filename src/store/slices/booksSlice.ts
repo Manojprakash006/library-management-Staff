@@ -58,6 +58,9 @@ const booksSlice = createSlice({
       .addCase(fetchBooksAddedToday.fulfilled, (state, action: PayloadAction<any>) => {
         state.isLoading = false;
         state.books = action.payload.data || action.payload;
+        state.total = state.books.length;
+        state.totalPages = 1;
+        state.page = 1;
       })
       .addCase(fetchBooksAddedToday.rejected, (state, action) => {
         state.isLoading = false;
