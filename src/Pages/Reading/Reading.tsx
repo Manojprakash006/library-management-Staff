@@ -12,6 +12,7 @@ const Reading = () => {
   const [memberId, setMemberId] = useState("");
   const [bookId, setBookId] = useState("");
   const [notes, setNotes] = useState("");
+  const [search, setSearch] = useState("");
   const [notification, setNotification] = useState<{type: 'success' | 'error', message: string} | null>(null)
 
   const hasFetchedRef = useRef(false);
@@ -22,6 +23,16 @@ const Reading = () => {
       hasFetchedRef.current = true;
     }
   }, [dispatch])
+
+  const filteredVisits = useMemo(() => {
+    if (!search) return visits;
+    const lowerSearch = search.toLowerCase();
+    return visits.filter(visit => 
+      (visit.memberId?.name && visit.memberId.name.toLowerCase().includes(lowerSearch)) || 
+      (visit.memberId?.memberId && visit.memberId.memberId.toLowerCase().includes(lowerSearch)) ||
+      (visit.bookId && visit.bookId.toLowerCase().includes(lowerSearch))
+    );
+  }, [visits, search]);
 
   const handleCheckIn = async () => {
     if (!memberId) {
@@ -84,56 +95,18 @@ const Reading = () => {
           </div>
          <div>
            <h1 className="text-lg font-bold ">
-            In-Library Reading Entry
+            Library Visitors Log
           </h1>
           <p className="text-sm ">
-            Record reference book reading inside the library
+            Monitor and manage members reading inside the library today
           </p>
          </div>
         </div>
-        <div className="bg-white rounded-lg border border-purple-200 p-5 space-y-4">
-          <div>
-            <label className="block text-sm font-medium mb-1">
-              Member ID *
-            </label>
-            <div className="flex gap-2" style={{background:COLORS.books.b4}}>
-              <input
-                type="text"
-                value={memberId}
-                onChange={(e) => setMemberId(e.target.value)}
-                placeholder="Enter Member ID"
-                className="w-full  rounded border border-purple-100 px-3 py-2 text-sm" />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1" >
-              Book ID 
-            </label>
-            <div className="flex gap-2" style={{background:COLORS.books.b4}}>
-              <input type="text"
-                value={bookId}
-                onChange={(e) => setBookId(e.target.value)}
-                placeholder="Enter Book ID"
-                className="w-full border border-purple-100 rounded px-3 py-2 text-sm"/>
-            </div>
-          </div>
-
-          
-
-          <button
-            onClick={handleCheckIn}
-            disabled={isLoading}
-            className="w-full text-white py-2 rounded-lg disabled:opacity-50"
-            style={{ background: `linear-gradient(90deg, ${COLORS.search.s1} 0%, ${COLORS.search.s2} 100%)` }}
-          >
-            {isLoading ? 'Processing...' : 'Search Member or Book'}
-          </button>
-        </div>
+        
         <div className="bg-purple-100 border border-purple-300 rounded-lg p-4" style={{background:COLORS.books.b2}}>
           <div className="flex justify-between items-center mb-3">
             <h2 className="font-bold text-xl">
-              Today's Library Visitors ({visits.length})
+              Today's Library Visitors ({filteredVisits.length})
             </h2>
             <button
               onClick={() => dispatch(fetchTodaysVisitors())}
@@ -144,13 +117,26 @@ const Reading = () => {
             </button>
           </div>
 
+          <div className="mb-4">
+            <input
+              type="text"
+              placeholder="Search visitors by name, ID, or book..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full p-3 border border-purple-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500"
+              style={{ background: COLORS.books.b7 }}
+            />
+          </div>
+
           {isLoading && <p className="text-center py-4">Loading visitors...</p>}
 
-          {!isLoading && visits.length === 0 && (
-            <p className="text-center py-4 text-gray-500">No visitors today. Check in a member to get started.</p>
+          {!isLoading && filteredVisits.length === 0 && (
+            <p className="text-center py-4 text-gray-500">
+              {search ? 'No visitors match your search.' : 'No visitors today. Check in a member to get started.'}
+            </p>
           )}
 
-          {!isLoading && visits.map((visit: LibraryVisit) => (
+          {!isLoading && filteredVisits.map((visit: LibraryVisit) => (
             <div key={visit._id} className=" border border-purple-200 rounded-xl p-3 mb-3 " style={{background:COLORS.books.b7}}>
               <div className="flex justify-between items-start">
                 <div>
