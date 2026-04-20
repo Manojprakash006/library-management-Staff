@@ -5,11 +5,14 @@ import toast from "react-hot-toast";
 import { FONT, COLORS } from "../../constant/Constant";
 import { login } from "../../store/features/auth/authThunks";
 import type { AppDispatch, RootState } from "../../store/store";
+import eyeIcon from "../../assets/Login/eyeIcon.png";
+import closedEyeIcon from "../../assets/login/closedEyeIcon.png";
 
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showError, setShowError] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
@@ -131,7 +134,7 @@ function Login() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter your email"
-                  className="w-full border p-2 pl-10 rounded mt-1"
+                  className="w-full border p-2 pl-10 rounded mt-1 border-gray-200"
                   required
                 />
               </div>
@@ -139,25 +142,29 @@ function Login() {
             <div className="mb-6">
               <label className="text-sm">Password</label>
 
-              <div className="relative">
+              <div className="flex items-center border rounded-xl px-3 py- border-gray-200">
                 <img
                   src="src/assets/Login/Icon (1).png"
-                  className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2" alt="" />
+                  className="w-5 h-5" alt="" />
 
                 <input
-                  type="password"
+                  type={showPassword? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
-                  className="w-full border p-2 pl-10 rounded mt-1"
+                  className="w-full outline-none p-2 pl-10 rounded mt-1"
                   required
                 />
+                <img src={showPassword ? eyeIcon : closedEyeIcon} 
+                  alt="Eye Toggle" 
+                  className="w-5 h-5 object-contain cursor-pointer"
+                  onClick={() => setShowPassword(!showPassword)} />
               </div>
             </div>
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+              className="w-full bg-blue-600 text-white cursor-pointer p-2 rounded hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
             >
               {isLoading ? "Signing In..." : "Sign In"}
             </button>
