@@ -152,7 +152,7 @@ const Dashboard: React.FC = () => {
 
         {/* List */}
         <div
-          className="space-y-4 max-h-[300px] "
+          className="space-y-4 max-h-[100px] "
           style={{
             background: `linear-gradient(90deg, ${COLORS.books.b1} 0%, ${COLORS.books.b2} 100%)`,
           }}
@@ -200,7 +200,7 @@ const Dashboard: React.FC = () => {
               <p className="text-sm text-gray-500">Your last {myRecentActivities.length} actions</p>
             </div>
           </div>
-          <div className="space-y-10 gap-3 mb-4 px-4 py-5 max-h-[300px] ">
+          <div className="space-y-10 gap-3 mb-4 px-4 py-5 max-h-[600px] ">
             {isActivityLogsLoading ? (
               <div className="text-center py-4">Loading...</div>
             ) : memoizedActivities.length === 0 ? (
@@ -228,7 +228,7 @@ const Dashboard: React.FC = () => {
               </p>
             </div>
           </div>
-          <div className="grid grid-cols-1 bg-white p-4 sm:grid-cols-2 gap-3 max-h-[300px] ">
+          <div className="grid grid-cols-1 bg-white p-4 sm:grid-cols-2 gap-3 max-h-[800px] ">
             {isRackDistributionLoading ? (
               <div className="col-span-2 text-center py-4">Loading racks...</div>
             ) : rackDistribution.length === 0 ? (

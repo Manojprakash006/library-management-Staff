@@ -97,7 +97,7 @@ const Header = () => {
 
           <button
             onClick={() => setShowLogoutConfirm(true)}
-            className="bg-pink-500 px-2 sm:px-4 py-1 sm:py-2 rounded-xl hover:bg-pink-600 
+            className="bg-pink-500 pl-3 pr-5 sm:px-2  py-1 sm:py-2 rounded-xl hover:bg-pink-600 
   flex items-center gap-1 shrink-0"
           >
             <img

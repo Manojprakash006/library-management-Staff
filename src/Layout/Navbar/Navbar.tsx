@@ -14,43 +14,46 @@ const navItems = [
 ];
 
 const Navbar = () => {
+ 
+
   return (
     <div
       style={{ fontFamily: FONT.f1, background: COLORS.books.b2 }}
-      // className="w-full flex justify-center px-1 sm:px-3"
-      className="w-full flex justify-center px-0 sm:px-1"
+      className="w-full flex justify-center p-1.5 sm:px-1"
     >
-      {" "}
       <div className="w-full mt-4 px-1 sm:px-2">
-        <div
-          className="bg-[#ECECF0] rounded-2xl shadow px-3 py-2 
-flex flex-nowrap  overflow-x-auto items-center justify-center 
-gap-1 sm:gap-2 md:gap-3"
-        >
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.name}
-                to={item.path}
-                end={item.path === "/"}
-                className={({ isActive }) =>
-                  `flex items-center justify-center gap-1 sm:gap-2 
-     px-2 sm:px-1 md:px-4 py-2 rounded-full
-     text-[9px] sm:text-[10px] md:text-sm font-medium
-     flex-shrink-0
-                   ${
-                     isActive
-                       ? "bg-white text-black shadow-md ring-2 ring-blue-500/20"
-                       : "text-gray-600 hover:bg-white/50 hover:text-gray-900"
-                   }`
-                }
-              >
-                <Icon className="h-4 w-4 sm:h-5 sm:w-5 md:h-5 md:w-5" />
-                <span className="hidden sm:inline">{item.name}</span>
-              </NavLink>
-            );
-          })}
+       
+        <div className="bg-[#ECECF0] rounded-2xl shadow px-3 py-2 overflow-x-auto">
+         
+          <div
+            className="flex flex-nowrap items-center justify-start 
+          gap-1 sm:gap-2 md:gap-3 min-w-max"
+          >
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.name}
+                  to={item.path}
+                  end={item.path === "/"}
+                  className={({ isActive }) =>
+                    `flex items-center justify-center gap-1 sm:gap-2 
+                  px-2 sm:px-1 md:px-4 py-2 rounded-full
+                  text-[9px] sm:text-[10px] md:text-sm font-medium
+                  shrink-0
+                  ${
+                    isActive
+                      ? "bg-white text-black shadow-md ring-2 ring-blue-500/20"
+                      : "text-gray-600 hover:bg-white/50 hover:text-gray-900"
+                  }`
+                  }
+                >
+                  <Icon className="h-4 w-4 sm:h-5 sm:w-5 md:h-5 md:w-5" />
+                  <span className="hidden sm:inline">{item.name}</span>
+                </NavLink>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>
