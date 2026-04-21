@@ -22,7 +22,11 @@ const BookDetails: React.FC<Props> = ({ onClose, book }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/30 flex justify-center items-center" style={{ fontFamily: FONT.f1 }}>
+    <div
+      className="fixed inset-0 bg-black/30 flex justify-center items-center  overflow-hidden"
+      style={{ fontFamily: FONT.f1 }}
+    >
+   
       <div className="bg-white rounded-2xl w-[600px] p-6 max-h-[90vh] overflow-y-auto">
         <div className="flex justify-between items-start mb-4">
           <div className="flex gap-3">
@@ -36,7 +40,12 @@ const BookDetails: React.FC<Props> = ({ onClose, book }) => {
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-500 hover:text-gray-700">✕</button>
+          <button
+            onClick={onClose}
+            className="text-gray-500 hover:text-gray-700"
+          >
+            ✕
+          </button>
         </div>
 
         <div className="grid grid-cols-2 gap-y-4 gap-x-10 mt-6">
@@ -46,14 +55,20 @@ const BookDetails: React.FC<Props> = ({ onClose, book }) => {
           </div>
           <div>
             <p className="text-sm text-gray-500">Status</p>
-            <span className={`px-3 py-1 rounded-full text-xs ${
-              book.status === "available"
-                ? "bg-green-500 text-white"
+            <span
+              className={`px-3 py-1 rounded-full text-xs ${
+                book.status === "available"
+                  ? "bg-green-500 text-white"
+                  : book.status === "issued"
+                    ? "bg-red-500 text-white"
+                    : "bg-yellow-500 text-white"
+              }`}
+            >
+              {book.status === "available"
+                ? "Available"
                 : book.status === "issued"
-                ? "bg-red-500 text-white"
-                : "bg-yellow-500 text-white"
-            }`}>
-              {book.status === "available" ? "Available" : book.status === "issued" ? "Issued" : book.status}
+                  ? "Issued"
+                  : book.status}
             </span>
           </div>
           <div>

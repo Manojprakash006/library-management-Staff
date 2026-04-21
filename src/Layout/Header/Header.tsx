@@ -21,7 +21,7 @@ const Header = () => {
     dispatch(fetchUnreadNotifications());
   }, [dispatch]);
 
-  // Helper to get initials from fullName
+  
   const getInitials = (fullName: string) => {
     return fullName ? fullName.charAt(0).toUpperCase() : "?";
   };
@@ -38,13 +38,34 @@ const Header = () => {
 
   return (
     <>
-      <div className="w-full text-white px-3 sm:px-6 py-2 sm:py-3 flex justify-between items-center flex-wrap gap-2"
+      <div
+        className="w-full text-white px-3 sm:px-6 py-2 sm:py-3 flex justify-between items-center flex-nowrap gap-2"
         style={{
           fontFamily: FONT.f1,
-          background: "linear-gradient(90deg, " + COLORS.header.h1 + " 0%, " + COLORS.header.h2 + " 50%, " + COLORS.header.h3 + " 100%)"
-        }}>
+          background:
+            "linear-gradient(90deg, " +
+            COLORS.header.h1 +
+            " 0%, " +
+            COLORS.header.h2 +
+            " 50%, " +
+            COLORS.header.h3 +
+            " 100%)",
+        }}
+      >
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full flex items-center justify-center font-bold" style={{ background: "linear-gradient(90deg, " + COLORS.header.h1 + " 0%, " + COLORS.header.h2 + " 50%, " + COLORS.header.h3 + " 100%)" }}>
+          <div
+            className="w-10 h-10 rounded-full flex items-center justify-center font-bold"
+            style={{
+              background:
+                "linear-gradient(90deg, " +
+                COLORS.header.h1 +
+                " 0%, " +
+                COLORS.header.h2 +
+                " 50%, " +
+                COLORS.header.h3 +
+                " 100%)",
+            }}
+          >
             {profile ? getInitials(profile.fullName) : "?"}
           </div>
           <div>
@@ -59,7 +80,7 @@ const Header = () => {
         </div>
 
         <div className="flex items-center gap-3">
-          {/* Notification Bell - Navigate to page */}
+          
           <button
             onClick={handleBellClick}
             className="relative p-2 rounded-full hover:bg-white/20 transition-colors"
@@ -67,25 +88,38 @@ const Header = () => {
             <Bell className="w-5 h-5 sm:w-6 sm:h-6" />
             {unreadCount > 0 && (
               <span className="absolute top-0 right-0 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
-                {unreadCount > 9 ? '9+' : unreadCount}
+                {unreadCount > 9 ? "9+" : unreadCount}
               </span>
             )}
           </button>
 
+          
+
           <button
             onClick={() => setShowLogoutConfirm(true)}
-            className="bg-pink-500 px-3 sm:px-4 py-1 sm:py-2 rounded-xl hover:bg-pink-600 flex items-center">
-            <img src="src\assets\navbaricon\logouticon.png" alt="Logout" className="w-4 h-4 mr-2 inline " /> Logout
+            className="bg-pink-500 px-2 sm:px-4 py-1 sm:py-2 rounded-xl hover:bg-pink-600 
+  flex items-center gap-1 shrink-0"
+          >
+            <img
+              src="src/assets/navbaricon/logouticon.png"
+              alt="Logout"
+              className="w-4 h-4"
+            />
+            <span className="text-xs sm:text-sm">Logout</span>
           </button>
         </div>
       </div>
 
-      {/* Logout Confirmation Modal */}
+     
       {showLogoutConfirm && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50">
           <div className="bg-white rounded-xl p-6 max-w-sm mx-4">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">Confirm Logout</h3>
-            <p className="text-gray-600 mb-6">Are you sure you want to logout?</p>
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">
+              Confirm Logout
+            </h3>
+            <p className="text-gray-600 mb-6">
+              Are you sure you want to logout?
+            </p>
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => setShowLogoutConfirm(false)}

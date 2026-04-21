@@ -49,6 +49,18 @@ const Dashboard: React.FC = () => {
     }
   }, [dispatch]);
 
+  useEffect(() => {
+    if (showRack || openBookDetails) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [showRack, openBookDetails]);
+
 
   const memoizedActivities = useMemo(() =>
     myRecentActivities.slice(0, 4),
@@ -96,7 +108,7 @@ const Dashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* Books Added Today Stat Card */}
+      
         <div className="text-white p-5 rounded-xl shadow flex justify-between items-center"
           style={{ background: `linear-gradient(90deg, ${COLORS.cDcard4.primary} 0%, ${COLORS.cDcard4.secondry} 100%)` }}>
           <div>
@@ -114,7 +126,7 @@ const Dashboard: React.FC = () => {
         className="mt-6 rounded-xl shadow p-3 sm:p-4"
         style={{ background: COLORS.books.b1 }}
       >
-        {/* Header */}
+      
         <div
           className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 rounded-xl p-3 sm:p-4 border border-gray-300 gap-3"
           style={{
@@ -140,7 +152,7 @@ const Dashboard: React.FC = () => {
 
         {/* List */}
         <div
-          className="space-y-4 max-h-[300px] overflow-y-auto"
+          className="space-y-4 max-h-[300px] "
           style={{
             background: `linear-gradient(90deg, ${COLORS.books.b1} 0%, ${COLORS.books.b2} 100%)`,
           }}
@@ -188,7 +200,7 @@ const Dashboard: React.FC = () => {
               <p className="text-sm text-gray-500">Your last {myRecentActivities.length} actions</p>
             </div>
           </div>
-          <div className="space-y-10 gap-3 mb-4 px-4 py-5 max-h-[300px] overflow-y-auto">
+          <div className="space-y-10 gap-3 mb-4 px-4 py-5 max-h-[300px] ">
             {isActivityLogsLoading ? (
               <div className="text-center py-4">Loading...</div>
             ) : memoizedActivities.length === 0 ? (
@@ -216,7 +228,7 @@ const Dashboard: React.FC = () => {
               </p>
             </div>
           </div>
-          <div className="grid grid-cols-1 bg-white p-4 sm:grid-cols-2 gap-3 max-h-[300px] overflow-y-auto">
+          <div className="grid grid-cols-1 bg-white p-4 sm:grid-cols-2 gap-3 max-h-[300px] ">
             {isRackDistributionLoading ? (
               <div className="col-span-2 text-center py-4">Loading racks...</div>
             ) : rackDistribution.length === 0 ? (
