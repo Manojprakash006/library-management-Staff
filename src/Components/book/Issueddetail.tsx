@@ -4,10 +4,10 @@ import type { Book } from "../../store/features/books/booksService";
 
 type Props = {
   onClose: () => void;
-  book: Book;
+  
 };
 
-const Issueddetail: React.FC<Props> = ({ onClose,book }) => {
+const Issueddetail: React.FC<Props> = ({ onClose}) => {
   return (
     <div
       className="fixed inset-0 bg-black/30 flex justify-center items-center px-2 sm:px-4"
