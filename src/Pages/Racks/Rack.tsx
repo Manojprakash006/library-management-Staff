@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect, useRef} from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { COLORS, FONT } from "../../constant/Constant";
 import Rackbook from "../../Components/dashbord/Rackbook";
@@ -60,13 +60,13 @@ const Rack: React.FC = () => {
           </div>
         </div>
 
-        <div className="mt-4 px-2">
+        <div className="mt-4 px-2 w-full">
           <input
             type="text"
             placeholder="Search Rack Number..."
             value={searchRack}
             onChange={(e) => setSearchRack(e.target.value)}
-            className="w-full p-3 border border-purple-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500"
+            className="w-full max-w-md box-border p-3 border border-purple-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500"
           />
         </div>
       </div>
