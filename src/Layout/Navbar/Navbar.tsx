@@ -41,7 +41,7 @@ const Navbar = () => {
                   px-2 sm:px-1 md:px-4 py-2 rounded-full
                   text-[9px] sm:text-[10px] md:text-sm font-medium
                   shrink-0
-                  ${
+                  ${ 
                     isActive
                       ? "bg-white text-black shadow-md ring-2 ring-blue-500/20"
                       : "text-gray-600 hover:bg-white/50 hover:text-gray-900"
