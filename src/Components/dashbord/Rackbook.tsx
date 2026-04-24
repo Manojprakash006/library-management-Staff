@@ -33,7 +33,7 @@ function Rackbook({ onClose, rackNumber }: Props) {
   return (
     <div className="fixed inset-0 flex justify-center items-center px-2 sm:px-4 bg-black/30 overflow-hidden">
 
-      <div className="bg-white rounded-2xl w-full sm:w-[90%] md:w-[700px] p-4 sm:p-6 border border-gray-100 max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-2xl w-full sm:w-[90%] md:w-175 p-4 sm:p-6 border border-gray-100 max-h-[90vh] overflow-y-auto">
         <div className="flex justify-between items-start mb-4">
           <div>
             <h2 className="text-base sm:text-lg font-bold">
@@ -61,7 +61,7 @@ function Rackbook({ onClose, rackNumber }: Props) {
           placeholder="Search by title or author..."
           value={searchBook}
           onChange={(e) => setSearchBook(e.target.value)}
-          className="w-full p-2 border border-gray-300 rounded mb-4"
+          className="w-full p-2 border border-gray-300 rounded mb-4 focus:outline-none focus:border-blue-400"
         />
 
         {isLoading && <p className="text-center py-4">Loading...</p>}

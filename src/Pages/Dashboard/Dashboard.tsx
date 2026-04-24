@@ -8,6 +8,7 @@ import { fetchRackDistribution } from "../../store/features/rackDistribution/rac
 import { fetchRackByNumber } from "../../store/features/racks/racksThunks";
 import { fetchMyActivityLogs } from "../../store/features/activityLogs/activityLogsThunks";
 import type { RootState, AppDispatch } from "../../store/store";
+import rackIcon from "../../assets/dashbordicon/RackIcon.png";
 
 const Dashboard: React.FC = () => {
   const [openBookDetails, setOpenBookDetails] = useState(false);
@@ -123,12 +124,12 @@ const Dashboard: React.FC = () => {
 
       </div>
       <div
-        className="mt-6 rounded-xl shadow p-3 sm:p-4"
+        className="mt-6"
         style={{ background: COLORS.books.b1 }}
       >
       
         <div
-          className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 rounded-xl p-3 sm:p-4 border border-gray-300 gap-3"
+          className="flex flex-col sm:flex-row justify-between items-start sm:items-center rounded-t-2xl p-3 sm:p-4 border border-gray-300 gap-3"
           style={{
             background: `linear-gradient(90deg, ${COLORS.books.b1} 0%, ${COLORS.books.b2} 100%)`,
           }}
@@ -152,10 +153,7 @@ const Dashboard: React.FC = () => {
 
         {/* List */}
         <div
-          className="space-y-4 max-h-65 overflow-y-auto pr-2"
-          style={{
-            background: `linear-gradient(90deg, ${COLORS.books.b1} 0%, ${COLORS.books.b2} 100%)`,
-          }}
+          className="space-y-4 max-h-65 overflow-y-auto p-4 rounded-b-2xl bg-[#FFFFFF]"
         >
           {isLoading ? (
             <div className="text-center py-4">Loading...</div>
@@ -165,7 +163,7 @@ const Dashboard: React.FC = () => {
             booksAddedToday.map((book: any, index: number) => (
               <div
                 key={book._id || index}
-                className="border border-gray-300 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white"
+                className="border bg-[linear-gradient(90deg,#EEF2FF_0%,#FAF5FF_50%,#FDF2F8_100%)] border-gray-300 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white"
               >
                 <div className="flex gap-3">
                   <img
@@ -180,11 +178,12 @@ const Dashboard: React.FC = () => {
                       by {book.author || "Unknown Author"}
                     </p>
                     <div className="flex flex-wrap gap-2 mt-2 text-[10px] sm:text-xs">
-                      <span className="border px-2 py-1 border-gray-300">
+                      <span className="border px-2 py-1 border-gray-300 text-gray-500 flex gap-1 rounded-2xl">
+                        <img src={rackIcon} className="w-4 h-4" alt="Rack Loaction Icon" />
                         Rack {book.rackNumber || "N/A"} / Shelf{" "}
                         {book.shelfNumber || "N/A"}
                       </span>
-                      <span className="px-2 py-1 border border-gray-300">
+                      <span className="px-2 py-1 border border-gray-300 rounded-lg">
                         {book.category || "Uncategorized"}
                       </span>
                     </div>

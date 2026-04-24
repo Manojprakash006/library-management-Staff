@@ -18,6 +18,19 @@ const Activity: React.FC = () => {
       hasFetchedRef.current = true;
     }
   }, [dispatch]);
+  
+  const todaysCount = useMemo(() => {
+    if (!Array.isArray(recentActivities)) return 0;
+
+    const todayStr = new Date().toDateString();
+
+    return recentActivities.filter((activity) => {
+      if (!activity?.date) return false;
+
+      const activityStr = new Date(activity.date).toDateString();
+      return activityStr === todayStr;
+    }).length;
+  }, [recentActivities]);
 
   if (isLoading) {
     return (
@@ -39,6 +52,7 @@ const Activity: React.FC = () => {
     );
   }
 
+
   return (
     <div className="p-4  min-h-screen" style={{ fontFamily: FONT.f1 }}>
       <div className="rounded-xl  mb-4" style={{ background: COLORS.books.b8 }}>
@@ -55,19 +69,25 @@ const Activity: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6" >
         <div className="border border-blue-200 rounded-xl p-4 text-center" style={{background: COLORS.books.b1}}>
           <p className="text-sm text-gray-600">Total Activities</p>
-          <h2 className="text-2xl font-bold text-blue-600">{totalActivitiesBooksAdded}</h2>
+          <h2 className="text-2xl font-bold text-blue-600">{recentActivities.length}</h2>
         </div>
 
         <div className="border border-green-200 rounded-xl p-4 text-center" style={{background: COLORS.books.b1}}>
           <p className="text-sm text-gray-600">Today's Activities</p>
-          <h2 className="text-2xl font-bold text-green-600">{todaysActivitiesBooksAdded}</h2>
+          <h2 className="text-2xl font-bold text-green-600">{todaysCount}</h2>
         </div>
 
         <div className="border border-purple-200 rounded-xl p-4 text-center" style={{background: COLORS.books.b3}}>
           <p className="text-sm text-gray-600">Last Activity</p>
           <h2 className="text-sm font-semibold " style={{color: COLORS.books.b9}}>
             {recentActivities && recentActivities.length > 0
-              ? new Date(recentActivities[0].date).toLocaleString()
+              ? new Date(recentActivities[0].date).toLocaleTimeString([], {
+                day: "2-digit",
+                month: "short",
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: true,
+              })
               : "No activity yet"}
           </h2>
         </div>
@@ -95,7 +115,13 @@ const Activity: React.FC = () => {
                   </p>
                 </div>
                 <div className="text-xs text-gray-400">
-                  {new Date(activity.date).toLocaleString()}
+                  {new Date(activity.date).toLocaleTimeString([], {
+                    day: "2-digit",
+                    month: "short",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: true,
+                  })}
                 </div>
               </div>
             </div>
