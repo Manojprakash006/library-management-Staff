@@ -20,11 +20,11 @@ export const fetchStatCards = createAsyncThunk(
   }
 );
 
-export const fetchBooksAddedToday = createAsyncThunk(
-  "dashboard/fetchBooksAddedToday",
+export const fetchBooksAddedTodayList = createAsyncThunk(
+  "dashboard/fetchBooksAddedTodayList",
   async (_, { rejectWithValue }) => {
     try {
-      const responseData: any = await dashboardService.getBooksAddedToday();
+      const responseData: any = await dashboardService.getBooksAddedTodayListApi();
       
       return responseData?.data || [];
     } catch (error: any) {

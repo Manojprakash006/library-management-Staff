@@ -1,7 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import {
   fetchStatCards,
-  fetchBooksAddedToday,
+  fetchBooksAddedTodayList,
   fetchRecentActivities,
   fetchRackDistribution,
 } from "../features/dashboard/dashboardThunks";
@@ -55,15 +55,15 @@ const dashboardSlice = createSlice({
         state.error = action.payload as string;
       })
       // Books Added Today
-      .addCase(fetchBooksAddedToday.pending, (state) => {
+      .addCase(fetchBooksAddedTodayList.pending, (state) => {
         state.isLoading = true;
         state.error = null;
       })
-      .addCase(fetchBooksAddedToday.fulfilled, (state, action) => {
+      .addCase(fetchBooksAddedTodayList.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.booksAddedToday = action.payload;
+        state.booksAddedToday = action.payload || [];
       })
-      .addCase(fetchBooksAddedToday.rejected, (state, action) => {
+      .addCase(fetchBooksAddedTodayList.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string;
       })

@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { COLORS, FONT } from "../../constant/Constant";
 import BookDetails from "../../Components/dashbord/Bookdetail";
 import Rackbook from "../../Components/dashbord/Rackbook";
-import { fetchStatCards, fetchBooksAddedToday, fetchRecentActivities } from "../../store/features/dashboard/dashboardThunks";
+import { fetchStatCards, fetchRecentActivities, fetchBooksAddedTodayList } from "../../store/features/dashboard/dashboardThunks";
 import { fetchRackDistribution } from "../../store/features/rackDistribution/rackDistributionThunks";
 import { fetchRackByNumber } from "../../store/features/racks/racksThunks";
 import { fetchMyActivityLogs } from "../../store/features/activityLogs/activityLogsThunks";
@@ -41,7 +41,7 @@ const Dashboard: React.FC = () => {
   useEffect(() => {
     if (!hasFetchedRef.current) {
       dispatch(fetchStatCards());
-      dispatch(fetchBooksAddedToday());
+      dispatch(fetchBooksAddedTodayList());
       dispatch(fetchRecentActivities());
       dispatch(fetchRackDistribution());
       dispatch(fetchMyActivityLogs());
@@ -152,7 +152,7 @@ const Dashboard: React.FC = () => {
 
         {/* List */}
         <div
-          className="space-y-4 max-h-[100px] "
+          className="space-y-4 max-h-65 overflow-y-auto pr-2"
           style={{
             background: `linear-gradient(90deg, ${COLORS.books.b1} 0%, ${COLORS.books.b2} 100%)`,
           }}
@@ -163,18 +163,34 @@ const Dashboard: React.FC = () => {
             <div className="text-center py-4 text-gray-500">No books added today</div>
           ) : (
             booksAddedToday.map((book: any, index: number) => (
-              <div key={book._id || index} className="border border-gray-300 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+              <div
+                key={book._id || index}
+                className="border border-gray-300 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white"
+              >
                 <div className="flex gap-3">
-                  <img src="src/assets/book/Container (2).png" className="w-8 h-8 sm:w-9 sm:h-9" />
+                  <img
+                    src="src/assets/book/Container (2).png"
+                    className="w-8 h-8 sm:w-9 sm:h-9"
+                  />
                   <div>
-                    <h3 className="font-semibold text-sm sm:text-base">{book.title || "Unknown Title"}</h3>
-                    <p className="text-xs sm:text-sm text-gray-500">by {book.author || "Unknown Author"}</p>
+                    <h3 className="font-semibold text-sm sm:text-base">
+                      {book.title || "Unknown Title"}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-gray-500">
+                      by {book.author || "Unknown Author"}
+                    </p>
                     <div className="flex flex-wrap gap-2 mt-2 text-[10px] sm:text-xs">
-                      <span className="border px-2 py-1 border-gray-300">Rack {book.rackNumber || "N/A"} / Shelf {book.shelfNumber || "N/A"}</span>
-                      <span className="px-2 py-1 border border-gray-300">{book.category || "Uncategorized"}</span>
+                      <span className="border px-2 py-1 border-gray-300">
+                        Rack {book.rackNumber || "N/A"} / Shelf{" "}
+                        {book.shelfNumber || "N/A"}
+                      </span>
+                      <span className="px-2 py-1 border border-gray-300">
+                        {book.category || "Uncategorized"}
+                      </span>
                     </div>
                   </div>
                 </div>
+
                 <button
                   onClick={() => {
                     setSelectedBook(book);
@@ -182,7 +198,10 @@ const Dashboard: React.FC = () => {
                   }}
                   className="border border-gray-300 px-3 py-1 rounded"
                 >
-                  <img src="src/assets/book/Icon (1).png" className="w-5 h-5 sm:w-6 sm:h-6" />
+                  <img
+                    src="src/assets/book/Icon (1).png"
+                    className="w-5 h-5 sm:w-6 sm:h-6"
+                  />
                 </button>
               </div>
             ))
