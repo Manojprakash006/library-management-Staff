@@ -46,7 +46,7 @@ const Navbar = () => {
                       ? "bg-white text-black shadow-md ring-2 ring-blue-500/20"
                       : "text-gray-600 hover:bg-white/50 hover:text-gray-900"
                   }`
-                  }
+                  } 
                 >
                   <Icon className="h-4 w-4 sm:h-5 sm:w-5 md:h-5 md:w-5" />
                   <span className="hidden sm:inline">{item.name}</span>
