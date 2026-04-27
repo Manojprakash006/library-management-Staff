@@ -23,11 +23,11 @@ const BookDetails: React.FC<Props> = ({ onClose, book }) => {
 
   return (
     <div
-      className="fixed inset-0 bg-black/30 flex justify-center items-center  overflow-hidden"
+      className="fixed inset-0 bg-black/30 flex justify-center items-center  overflow-hidden z-50"
       style={{ fontFamily: FONT.f1 }}
     >
    
-      <div className="bg-white rounded-2xl w-150 p-6 max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-2xl w-150 p-6 max-h-[90vh] overflow-y-auto custom-scrollbar">
         <div className="flex justify-between items-start mb-4">
           <div className="flex gap-3">
             <div className="text-white p-2 rounded-xl">

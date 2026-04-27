@@ -153,7 +153,7 @@ const Dashboard: React.FC = () => {
 
         {/* List */}
         <div
-          className="space-y-4 max-h-65 overflow-y-auto p-4 rounded-b-2xl bg-[#FFFFFF]"
+          className="space-y-4 max-h-65 custom-scrollbar overflow-y-auto p-4 rounded-b-2xl bg-[#FFFFFF]"
         >
           {isLoading ? (
             <div className="text-center py-4">Loading...</div>
@@ -207,36 +207,50 @@ const Dashboard: React.FC = () => {
           )}
         </div>
       </div>
-      <div className="mt-6  grid  grid-cols-1 lg:grid-cols-2 gap-5">
+      <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-5">
 
-        <div className="border border-gray-200 rounded-xl  bg-white " >
+        <div className="border border-gray-200 rounded-xl bg-white h-105 flex flex-col">
 
-          <div className="rounded-xl flex border border-gray-200 p-4 shadow gap-2 mb-4" style={{ background: `linear-gradient(90deg, ${COLORS.books.b3} 100%, ${COLORS.books.b1} 80%)` }} >
+          <div
+            className="rounded-xl flex border border-gray-200 p-4 shadow gap-2 mb-2"
+            style={{ background: `linear-gradient(90deg, ${COLORS.books.b3} 100%, ${COLORS.books.b1} 80%)` }}
+          >
             <img src="src/assets/activity/Container (1).png" className="w-10 h-10" />
             <div>
               <h2 className="font-bold">My Recent Activities</h2>
               <p className="text-sm text-gray-500">Your last {myRecentActivities.length} actions</p>
             </div>
           </div>
-          <div className="space-y-10 gap-3 mb-4 px-4 py-5 max-h-150 ">
+
+          <div className="flex-1 overflow-y-auto custom-scrollbar px-4 py-3 space-y-4 mb-4 min-h-0">
             {isActivityLogsLoading ? (
               <div className="text-center py-4">Loading...</div>
             ) : memoizedActivities.length === 0 ? (
               <div className="text-center py-4 text-gray-500">No recent activities</div>
             ) : (
               memoizedActivities.map((activity: any, index: number) => (
-                <div key={activity._id || index} className="border border-gray-300 rounded-xl p-5 flex gap-3 mb-4" style={{ background: `linear-gradient(90deg, ${COLORS.books.b3} 100%, ${COLORS.books.b1} 80%)` }}>
+                <div
+                  key={activity._id || index}
+                  className="border border-gray-300 rounded-xl p-5 flex gap-3"
+                  style={{ background: `linear-gradient(90deg, ${COLORS.books.b3} 100%, ${COLORS.books.b1} 80%)` }}
+                >
                   <img src="src/assets/activity/Container (2).png" className="w-8 h-8" />
                   <div>
-                    <h3 className="font-semibold text-sm">{activity.description || activity.action || "Activity"}</h3>
-                    <p className="text-xs text-gray-500">{activity.date ? new Date(activity.date).toLocaleString() : "Unknown date"}</p>
+                    <h3 className="font-semibold text-sm">
+                      {activity.description || activity.action || "Activity"}
+                    </h3>
+                    <p className="text-xs text-gray-500">
+                      {activity.date ? new Date(activity.date).toLocaleString() : "Unknown date"}
+                    </p>
                   </div>
                 </div>
               ))
             )}
           </div>
         </div>
-        <div className="rounded-xl bg-white shadow">
+
+        <div className="rounded-xl bg-white shadow h-105 flex flex-col">
+
           <div className="flex p-4 gap-2" style={{ background: COLORS.books.b1 }}>
             <img src="src/assets/racks/Container (1).png" className="w-10 h-10" />
             <div>
@@ -246,7 +260,8 @@ const Dashboard: React.FC = () => {
               </p>
             </div>
           </div>
-          <div className="grid grid-cols-1 bg-white p-4 sm:grid-cols-2 gap-3 max-h-[800px] ">
+
+          <div className="flex-1 mb-4 overflow-y-auto custom-scrollbar p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-0">
             {isRackDistributionLoading ? (
               <div className="col-span-2 text-center py-4">Loading racks...</div>
             ) : rackDistribution.length === 0 ? (
@@ -256,6 +271,7 @@ const Dashboard: React.FC = () => {
                 const capacityPercent = rack.capacity > 0
                   ? Math.round((rack.totalBooks / rack.capacity) * 100)
                   : 0;
+
                 return (
                   <div
                     key={rack.rackNumber}
@@ -265,21 +281,23 @@ const Dashboard: React.FC = () => {
                       setShowRack(true);
                     }}
                     className="relative border border-gray-300 rounded-xl p-4 cursor-pointer hover:shadow-lg transition-shadow"
-                    style={{ background: `linear-gradient(90deg, ${COLORS.books.b1} 0%, ${COLORS.books.b2} 100%)` }}>
+                    style={{ background: `linear-gradient(90deg, ${COLORS.books.b1} 0%, ${COLORS.books.b2} 100%)` }}
+                  >
                     <div className="absolute top-3 right-3">
-                      <img
-                        src="src/assets/racks/Container (2).png"
-                        className="w-10 h-10" />
+                      <img src="src/assets/racks/Container (2).png" className="w-10 h-10" />
                     </div>
+
                     <h3 className="font-semibold text-lg">Rack {rack.rackNumber}</h3>
                     <h1 className="text-4xl font-bold text-indigo-600 mt-2">{rack.totalBooks}</h1>
                     <p className="text-sm text-gray-500">/ {rack.capacity} capacity</p>
+
                     <div className="w-full bg-gray-200 rounded-full h-2 mt-3">
                       <div
                         className="bg-purple-500 h-2 rounded-full transition-all duration-300"
-                        style={{ width: `${capacityPercent}%` }}>
-                      </div>
+                        style={{ width: `${capacityPercent}%` }}
+                      />
                     </div>
+
                     <div className="flex items-center gap-2 mt-3 text-sm text-gray-600">
                       <img src="src/assets/profile/Icon (3).png" className="w-4 h-4" />
                       <span>{rack.location || 'Unknown Location'}</span>

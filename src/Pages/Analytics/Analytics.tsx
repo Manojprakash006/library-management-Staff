@@ -34,7 +34,6 @@ const Analytics: React.FC = () => {
     }
   }, [dispatch]);
 
-  // Calculate max count for progress bar percentage
   const maxCount = useMemo(() => 
     categories.length > 0 ? Math.max(...categories.map(c => c.count)) : 1,
   [categories]);
@@ -48,7 +47,7 @@ const Analytics: React.FC = () => {
           <h2 className="font-semibold">Books by Category</h2>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-3 max-h-75 overflow-y-auto pr-1 custom-scrollbar">
           {categoriesLoading ? (
             <div className="text-center py-4">Loading...</div>
           ) : categoriesError ? (
@@ -82,7 +81,7 @@ const Analytics: React.FC = () => {
           <h2 className="font-semibold">Rack Utilization</h2>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-3 max-h-75 overflow-y-auto pr-1 custom-scrollbar">
           {racksLoading ? (
             <div className="text-center py-4">Loading...</div>
           ) : racksError ? (
