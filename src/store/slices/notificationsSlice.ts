@@ -28,6 +28,19 @@ const notificationsSlice = createSlice({
     clearNotificationsError: (state) => {
       state.error = null;
     },
+    addNotification: (state, action: PayloadAction<Notification>) => {
+      state.notifications = [action.payload, ...state.notifications];
+      if (!action.payload.read) {
+        state.unreadCount += 1;
+      }
+    },
+    setUnreadCount: (state, action) => {
+      if (typeof action.payload === 'object' && action.payload !== null) {
+        state.unreadCount = (action.payload as any).count ?? state.unreadCount;
+      } else {
+        state.unreadCount = Number(action.payload) || 0;
+      }
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -91,5 +104,5 @@ const notificationsSlice = createSlice({
   },
 });
 
-export const { clearNotificationsError } = notificationsSlice.actions;
+export const { clearNotificationsError, addNotification, setUnreadCount } = notificationsSlice.actions;
 export default notificationsSlice.reducer;
