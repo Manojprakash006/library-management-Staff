@@ -95,10 +95,6 @@ const Profile: React.FC = () => {
                 style={{ background: `linear-gradient(90deg, ${COLORS.header.h1} 0%, ${COLORS.header.h2} 50%, ${COLORS.header.h3} 100%)` }}>
                   {getInitials(profile.fullName)}
               </div>
-
-              <div className="absolute bottom-0 right-0 w-8 h-8">
-                <img src="src/assets/profile/Label.png" alt="camera" />
-              </div>
             </div>
 
             <h3 className="mt-4 font-semibold">{profile.fullName}</h3>

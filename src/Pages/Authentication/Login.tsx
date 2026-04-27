@@ -46,7 +46,6 @@ function Login() {
       className="min-h-screen border border-gray-200 flex flex-col md:flex-row"
       style={{ fontFamily: FONT.f1 }}>
       <div className=" text-white p-6 md:p-10 md:w-1/2" style={{ background: `linear-gradient(90deg, ${COLORS.login.l1} 40%, ${COLORS.login.l2} 100%, ${COLORS.login.l3} 40%)` }}>
-        <p className="mb-6">← Back to Home</p>
 
         <div className=" flex gap-5">
 
