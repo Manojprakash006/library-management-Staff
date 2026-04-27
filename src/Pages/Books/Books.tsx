@@ -206,7 +206,9 @@ if (!formData.bookId.trim()) {
       <div className="bg-white p-6 rounded-xl shadow">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-semibold">Book ID *</label>
+            <label className="text-sm font-semibold">
+              Book ID <span className="text-red-500">*</span>
+            </label>
             <input
               value={formData.bookId}
               onChange={(e) => handleChange("bookId", e.target.value)}
@@ -220,7 +222,9 @@ if (!formData.bookId.trim()) {
           </div>
 
           <div>
-            <label className="text-sm font-semibold">Book Title *</label>
+            <label className="text-sm font-semibold">
+              Book Title <span className="text-red-500">*</span>
+            </label>
             <input
               value={formData.title}
               onChange={(e) => handleChange("title", e.target.value)}
@@ -234,7 +238,9 @@ if (!formData.bookId.trim()) {
           </div>
 
           <div>
-            <label className="text-sm font-semibold">Author *</label>
+            <label className="text-sm font-semibold">
+              Author <span className="text-red-500">*</span>
+            </label>
             <input
               value={formData.author}
               onChange={(e) => handleChange("author", e.target.value)}
@@ -292,7 +298,9 @@ if (!formData.bookId.trim()) {
           </div>
 
           <div>
-            <label className="text-sm font-semibold">Category *</label>
+            <label className="text-sm font-semibold ">
+              Category <span className="text-red-500">*</span>
+            </label>
             <select
               value={formData.category}
               onChange={(e) => handleChange("category", e.target.value)}
@@ -345,7 +353,7 @@ if (!formData.bookId.trim()) {
           </div>
 
           <div>
-            <label className="text-sm font-medium">
+            <label className="text-sm font-bold">
               Rack Number <span className="text-red-500">*</span>
             </label>
             <input
@@ -375,7 +383,7 @@ if (!formData.bookId.trim()) {
           </div>
 
           <div>
-            <label className="text-sm font-medium">Book Type</label>
+            <label className="text-sm font-bold">Book Type</label>
             <select
               value={formData.bookType}
               onChange={(e) => handleChange("bookType", e.target.value)}
@@ -387,7 +395,7 @@ if (!formData.bookId.trim()) {
           </div>
 
           <div>
-            <label className="text-sm font-medium">Quantity</label>
+            <label className="text-sm font-bold">Quantity</label>
             <input
               value={formData.quantity}
               onChange={(e) => handleChange("quantity", e.target.value)}
@@ -397,7 +405,7 @@ if (!formData.bookId.trim()) {
           </div>
 
           <div>
-            <label className="text-sm font-medium">Rating</label>
+            <label className="text-sm font-bold">Rating</label>
             <input
               type="number"
               min="0"
@@ -410,7 +418,7 @@ if (!formData.bookId.trim()) {
           </div>
         </div>
         <div>
-          <label className="text-sm font-medium">Condition</label>
+          <label className="text-sm font-bold">Condition</label>
           <select
             value={formData.condition}
             onChange={(e) => handleChange("condition", e.target.value)}
