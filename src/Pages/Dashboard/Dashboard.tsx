@@ -218,7 +218,7 @@ const Dashboard: React.FC = () => {
               <p className="text-sm text-gray-500">Your last {myRecentActivities.length} actions</p>
             </div>
           </div>
-          <div className="space-y-10 gap-3 mb-4 px-4 py-5 max-h-[600px] ">
+          <div className="space-y-10 gap-3 mb-4 px-4 py-5 max-h-150 ">
             {isActivityLogsLoading ? (
               <div className="text-center py-4">Loading...</div>
             ) : memoizedActivities.length === 0 ? (
