@@ -34,8 +34,12 @@ const notificationsSlice = createSlice({
         state.unreadCount += 1;
       }
     },
-    setUnreadCount: (state, action: PayloadAction<number>) => {
-      state.unreadCount = action.payload;
+    setUnreadCount: (state, action) => {
+      if (typeof action.payload === 'object' && action.payload !== null) {
+        state.unreadCount = (action.payload as any).count ?? state.unreadCount;
+      } else {
+        state.unreadCount = Number(action.payload) || 0;
+      }
     },
   },
   extraReducers: (builder) => {
