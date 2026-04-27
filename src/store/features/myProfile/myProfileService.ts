@@ -2,6 +2,7 @@ import httpClient from '../../../api/httpClient';
 import { API_END_POINTS } from '../../../api/httpEndpoints';
 
 export interface MyProfile {
+  profileImage: any;
   _id: string;
   fullName: string;
   email: string;

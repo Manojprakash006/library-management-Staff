@@ -48,11 +48,11 @@ const Books = () => {
     return books.filter(book => 
       book.title.toLowerCase().includes(lowerSearch) || 
       book.author.toLowerCase().includes(lowerSearch) ||
-      (book.bookId && book.bookId.toLowerCase().includes(lowerSearch))
+      (book.bookId && book.bookId.toLowerCase().includes(lowerSearch)) ||
+      book.category.toLowerCase().includes(lowerSearch)
     );
   }, [books, search]);
 
-  // const [showissued, setShowissued] = useState(false);
   const [Bookavailabledetail,setBookavailabledetail]=useState(false);
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [issueddetailOpen,setIssueddetailOpen]=useState(false);

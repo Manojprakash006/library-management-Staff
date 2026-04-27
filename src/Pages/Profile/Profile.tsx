@@ -9,8 +9,10 @@ const Profile: React.FC = () => {
   const { profile, isLoading, error } = useSelector(
     (state: RootState) => state.myProfile
   );
+  console.log("log from profile  :", profile);
 
   const hasFetchedRef = useRef(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!hasFetchedRef.current) {
@@ -19,12 +21,44 @@ const Profile: React.FC = () => {
     }
   }, [dispatch]);
 
-  // Helper to get initials from name
+  const handleCameraClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const token = localStorage.getItem("staffToken");
+    if(!token) {
+      console.error("No token found");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      const res = await fetch("http://localhost:3000/library/members/staff/upload-profile-image", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      });
+
+      const data = await res.json();
+
+      dispatch(fetchMyProfile());
+    } catch (err) {
+      console.error("Upload failed", err);
+    }
+  };
+
   const getInitials = (fullName: string) => {
     return fullName ? fullName.charAt(0).toUpperCase() : "?";
   };
 
-  // Format date
   const formatDate = (dateString?: string) => {
     if (!dateString) return "N/A";
     return new Date(dateString).toLocaleDateString("en-US", {
@@ -94,11 +128,26 @@ const Profile: React.FC = () => {
               <div
                 className="w-20 h-20 rounded-full flex items-center justify-center font-bold text-white"
                 style={{ background: `linear-gradient(90deg, ${COLORS.header.h1} 0%, ${COLORS.header.h2} 50%, ${COLORS.header.h3} 100%)` }}>
-                {getInitials(profile.fullName)}
+                {profile.profileImage ? (
+                  <img
+                    src={`http://localhost:3012${profile.profileImage}`}
+                    alt="profile"
+                    className="w-20 h-20 rounded-full object-cover"
+                  />
+                ) : (
+                  getInitials(profile.fullName)
+                )}
               </div>
 
-              <div className="absolute bottom-0 right-0 w-8 h-8">
+              <div className="absolute bottom-0 right-0 w-8 h-8"
+                onClick={handleCameraClick}>
                 <img src="src/assets/profile/Label.png" alt="camera" />
+                <input 
+                  type="file" 
+                  accept="image/*" 
+                  ref={fileInputRef} 
+                  onChange={handleFileChange} 
+                  style={{ display: "none"}} />
               </div>
             </div>
 
