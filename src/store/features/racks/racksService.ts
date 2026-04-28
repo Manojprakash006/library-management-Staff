@@ -1,10 +1,18 @@
 import httpClient from '../../../api/httpClient';
 import { API_END_POINTS } from '../../../api/httpEndpoints';
 
+export interface ShelfInfo {
+  shelfNumber: string;
+  totalBooks: number;
+  totalQuantity: number;
+  capacity: number;
+}
+
 export interface Rack {
   rackNumber: string;
   location: string;
   totalBooks: number;
+  totalQuantity: number;
   available: number;
   issued: number;
   capacity: number;
@@ -12,6 +20,7 @@ export interface Rack {
   books?: any[];
   recentBooks?: any[];
   booksByCategory?: Record<string, any[]>;
+  shelves?: Record<string, ShelfInfo>;
 }
 
 const fetchRacks = async (): Promise<Rack[]> => {
