@@ -103,9 +103,6 @@ const Books = () => {
       category: "",
       rackNumber: "",
     }
-if (!formData.bookId.trim()) {
-  newErrors.bookId = "Book ID is required";
-}
     if (!formData.title.trim()) newErrors.title = "Title is required";
     if (!formData.author.trim()) newErrors.author = "Author is required";
     if (!formData.category.trim()) newErrors.category = "Category is required";
@@ -148,7 +145,6 @@ if (!formData.bookId.trim()) {
        setTimeout(() => setNotification(null), 3000);
 
       setFormData({
-        bookId: "",
         isbn: "",
         title: "",
         author: "",
@@ -212,21 +208,6 @@ if (!formData.bookId.trim()) {
       </div>
       <div className="bg-white p-6 rounded-xl shadow">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="text-sm font-semibold">
-              Book ID <span className="text-red-500">*</span>
-            </label>
-            <input
-              value={formData.bookId}
-              onChange={(e) => handleChange("bookId", e.target.value)}
-              className="w-full border border-gray-100 p-2 rounded"
-              style={{ background: COLORS.books.b4 }}
-              placeholder="e.g., B001"
-            />
-            {errors.bookId && (
-              <p className="text-red-500 text-xs mt-1">{errors.bookId}</p>
-            )}
-          </div>
 
           <div>
             <label className="text-sm font-semibold">
