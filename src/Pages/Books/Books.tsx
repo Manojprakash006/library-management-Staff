@@ -39,16 +39,20 @@ const Books = () => {
 
   useEffect(() => {
     const lastFetch = lastFetchRef.current;
-    if (viewMode === 'all') {
-      if (lastFetch.page !== page || lastFetch.limit !== limit || lastFetch.mode !== 'all') {
-        dispatch(fetchBooks({ page, limit }));
-        lastFetchRef.current = { page, limit, mode: 'all' };
+    const fetchData = async () => {
+      if (viewMode === 'all') {
+        if (lastFetch.page !== page || lastFetch.limit !== limit || lastFetch.mode !== 'all') {
+          await dispatch(fetchBooks({ page, limit }));
+          lastFetchRef.current = { page, limit, mode: 'all' };
+        }
+      } else if (lastFetch.mode !== 'newArrivals') {
+        await dispatch(fetchBooksAddedToday());
+        lastFetchRef.current = { ...lastFetch, mode: 'newArrivals' };
       }
-    } else if (lastFetch.mode !== 'newArrivals') {
-      dispatch(fetchBooksAddedToday());
-      lastFetchRef.current = { ...lastFetch, mode: 'newArrivals' };
-    }
-  }, [dispatch, page, limit, viewMode])
+      setHasFetched(true);
+    };
+    fetchData();
+  }, [dispatch, page, limit, viewMode]);
 
   const filteredBooks = useMemo(() => {
     if (!search) return books;
@@ -65,6 +69,7 @@ const Books = () => {
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [issueddetailOpen,setIssueddetailOpen]=useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [hasFetched, setHasFetched] = useState(false);
 
   const [formData, setFormData] = useState({
     bookId: "",
@@ -585,21 +590,44 @@ const Books = () => {
                 {viewMode === "all" ? "Book List" : "Today's New Arrivals"}
               </h1>
               <p className="text-sm text-gray-500">
-                {isLoading
+                {isLoading && filteredBooks.length === 0
                   ? "Loading..."
-                  : `${filteredBooks.length} book(s) ${viewMode === "all" ? "found" : "added today"}`}
+                  : hasFetched && filteredBooks.length === 0
+                    ? "No books found"
+                    : `${filteredBooks.length} book(s) ${viewMode === "all" ? "found" : "added today"}`}
               </p>
             </div>
           </div>
 
-          {isLoading && <p className="text-center py-4">Loading books...</p>}
+          {isLoading && filteredBooks.length === 0 && (
+            <div className="space-y-4">
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className="border border-gray-100 rounded-xl p-4 animate-pulse bg-gray-50">
+                  <div className="flex gap-4">
+                    <div className="w-10 h-10 bg-gray-200 rounded-xl"></div>
+                    <div className="flex-1 space-y-2">
+                      <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                      <div className="h-3 bg-gray-100 rounded w-1/2"></div>
+                      <div className="flex gap-2 mt-2">
+                        <div className="h-4 w-16 bg-gray-100 rounded-full"></div>
+                        <div className="h-4 w-16 bg-gray-100 rounded-full"></div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div className="h-7 w-16 bg-gray-200 rounded"></div>
+                      <div className="h-8 w-8 bg-gray-100 rounded-lg"></div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
 
-          {!isLoading && filteredBooks.length === 0 && (
+          {!isLoading && hasFetched && filteredBooks.length === 0 && (
             <p className="text-center py-4 text-gray-500">No books found.</p>
           )}
 
-          {!isLoading &&
-            filteredBooks.map((book: Book) => (
+          {filteredBooks.map((book: Book) => (
               <div
                 key={book._id}
                 className="border border-blue-100 rounded-xl p-4 mb-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4"
