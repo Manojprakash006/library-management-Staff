@@ -6,9 +6,12 @@ import { useDispatch } from 'react-redux';
 import { socketService } from '../api/socketService';
 import { addNotification, setUnreadCount } from '../store/slices/notificationsSlice';
 import toast from 'react-hot-toast';
+import { fetchBooks } from '../store/features/books/booksThunks';
+import { fetchStatCards } from '../store/features/dashboard/dashboardThunks';
+import { AppDispatch } from '../store/store';
 
 const MainLayout = () => {
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
 
   useEffect(() => {
     socketService.connect();
@@ -20,6 +23,23 @@ const MainLayout = () => {
 
     socketService.on('unreadCount', (count) => {
       dispatch(setUnreadCount(count));
+    });
+
+    socketService.on('BOOKS_UPDATED', () => {
+      dispatch(fetchBooks({ page: 1, limit: 10 }));
+      dispatch(fetchStatCards());
+    });
+
+    socketService.on('ISSUES_UPDATED', () => {
+      dispatch(fetchStatCards());
+    });
+
+    socketService.on('REQUESTS_UPDATED', () => {
+      dispatch(fetchStatCards());
+    });
+
+    socketService.on('FINES_UPDATED', () => {
+      dispatch(fetchStatCards());
     });
 
     return () => {
