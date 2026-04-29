@@ -25,7 +25,6 @@ export const registerPushNotifications = async () => {
     }
 
     const registration = await navigator.serviceWorker.register('/sw.js');
-    console.log('Service Worker registered');
 
     let subscription = await registration.pushManager.getSubscription();
 
@@ -34,12 +33,10 @@ export const registerPushNotifications = async () => {
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
       });
-      console.log('User is subscribed');
     }
 
     // Send subscription to server
     await api.staff.notifications.subscribePush(subscription);
-    console.log('Push subscription saved on server');
 
   } catch (error) {
     console.error('Error registering push notifications:', error);
