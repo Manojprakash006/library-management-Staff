@@ -8,17 +8,33 @@ import { addNotification, setUnreadCount } from '../store/slices/notificationsSl
 import toast from 'react-hot-toast';
 import { fetchBooks } from '../store/features/books/booksThunks';
 import { fetchStatCards } from '../store/features/dashboard/dashboardThunks';
-import { AppDispatch } from '../store/store';
+import type { AppDispatch } from '../store/store';
+import { registerPushNotifications } from '../services/pushService';
 
 const MainLayout = () => {
   const dispatch = useDispatch<AppDispatch>();
 
   useEffect(() => {
+    if ("Notification" in window) {
+      Notification.requestPermission().then(permission => {
+        if (permission === "granted") {
+          registerPushNotifications();
+        }
+      });
+    }
     socketService.connect();
 
     socketService.on('newNotification', (notification) => {
       dispatch(addNotification(notification));
       toast.success(notification.message || 'New notification');
+
+      // Browser Desktop Notification
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(notification.title || "Staff Update", {
+          body: notification.message,
+          icon: "/favicon.ico"
+        });
+      }
     });
 
     socketService.on('unreadCount', (count) => {

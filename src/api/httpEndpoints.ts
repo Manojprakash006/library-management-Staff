@@ -50,5 +50,6 @@ export const API_END_POINTS = {
     get: "/library/members/notifications/member/my-notifications",
     Read: "/library/members/notifications/:id/read",
     markallread: "/library/members/notifications/mark-all-read",
+    subscribePush: "/library/members/notifications/subscribe-push",
   }
 };
