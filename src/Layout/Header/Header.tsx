@@ -98,7 +98,7 @@ const Header = () => {
           <button
             onClick={() => setShowLogoutConfirm(true)}
             className="bg-pink-500 pl-3 pr-5 sm:px-2  py-1 sm:py-2 rounded-xl hover:bg-pink-600 
-  flex items-center gap-1 shrink-0"
+                          flex items-center gap-1 shrink-0"
           >
             <img
               src="src/assets/navbaricon/logouticon.png"
@@ -112,7 +112,7 @@ const Header = () => {
 
      
       {showLogoutConfirm && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50">
+        <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/50">
           <div className="bg-white rounded-xl p-6 max-w-sm mx-4">
             <h3 className="text-lg font-semibold text-gray-800 mb-4">
               Confirm Logout

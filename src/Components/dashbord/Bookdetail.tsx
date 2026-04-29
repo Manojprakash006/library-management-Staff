@@ -27,7 +27,7 @@ const BookDetails: React.FC<Props> = ({ onClose, book }) => {
       style={{ fontFamily: FONT.f1 }}
     >
    
-      <div className="bg-white rounded-2xl w-150 p-6 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div className="bg-white rounded-2xl w-150 p-6 max-h-[90vh] flex flex-col">
         <div className="flex justify-between items-start mb-4">
           <div className="flex gap-3">
             <div className="text-white p-2 rounded-xl">
@@ -48,7 +48,7 @@ const BookDetails: React.FC<Props> = ({ onClose, book }) => {
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-y-4 gap-x-10 mt-6">
+        <div className="grid grid-cols-2 gap-y-4 gap-x-10 mt-6 flex-1 overflow-auto custom-scrollbar min-h-0">
           <div>
             <p className="text-sm text-gray-500">Book ID</p>
             <p className="font-semibold">{book.bookId || book._id}</p>

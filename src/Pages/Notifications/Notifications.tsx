@@ -22,19 +22,16 @@ const Notifications: React.FC = () => {
   const hasFetchedRef = useRef(false);
 
   useEffect(() => {
-    // Initial fetch
     if (!hasFetchedRef.current) {
       dispatch(fetchNotifications());
       hasFetchedRef.current = true;
     }
 
-    // Fetch on window focus (when user switches back to the tab)
     const handleFocus = () => {
       dispatch(fetchNotifications());
     };
     window.addEventListener('focus', handleFocus);
 
-    // Poll every 30 seconds for real-time feel
     const interval = setInterval(() => {
       dispatch(fetchNotifications());
     }, 30000);
@@ -79,7 +76,6 @@ const Notifications: React.FC = () => {
         navigate('/activity');
         break;
       default:
-        // Do not navigate if the type is not specifically mapped
         break;
     }
     if (!notification.read) {
@@ -96,8 +92,7 @@ const Notifications: React.FC = () => {
   };
 
   return (
-    <div className="p-4 sm:p-6 max-w-4xl mx-auto mt-2" style={{ fontFamily: FONT.f1 }}>
-      {/* Header */}
+    <div className="p-4 sm:p-6 w-full mx-auto mt-2" style={{ fontFamily: FONT.f1 }}>
       <div
         className="rounded-2xl p-4 sm:p-6 mb-6 text-white"
         style={{ background: `linear-gradient(90deg, ${COLORS.header.h1} 0%, ${COLORS.header.h2} 50%, ${COLORS.header.h3} 100%)` }}
@@ -128,7 +123,6 @@ const Notifications: React.FC = () => {
         </div>
       </div>
 
-      {/* Notifications List */}
       <div className="space-y-3">
         {isLoading && notifications.length === 0 ? (
           <div className="text-center p-12 bg-white rounded-xl border border-gray-200">
