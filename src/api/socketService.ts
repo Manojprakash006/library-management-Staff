@@ -15,7 +15,19 @@ class SocketService {
       auth: {
         token: token,
       },
-      transports: ['websocket'],
+      reconnection: true,
+      reconnectionAttempts: 10,
+      reconnectionDelay: 2000,
+      timeout: 10000,
+    });
+
+    this.socket.on('connect', () => {
+    });
+
+    this.socket.on('connect_error', () => {
+    });
+
+    this.socket.on('disconnect', () => {
     });
   }
 
