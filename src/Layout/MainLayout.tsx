@@ -6,7 +6,8 @@ import { useDispatch } from 'react-redux';
 import { socketService } from '../api/socketService';
 import { addNotification, setUnreadCount } from '../store/slices/notificationsSlice';
 import toast from 'react-hot-toast';
-import { fetchBooks } from '../store/features/books/booksThunks';
+import { fetchBooks, fetchCategories } from '../store/features/books/booksThunks';
+import { fetchRacks } from '../store/features/racks/racksThunks';
 import { fetchStatCards } from '../store/features/dashboard/dashboardThunks';
 import type { AppDispatch } from '../store/store';
 import { registerPushNotifications } from '../services/pushService';
@@ -43,6 +44,8 @@ const MainLayout = () => {
 
     socketService.on('BOOKS_UPDATED', () => {
       dispatch(fetchBooks({ page: 1, limit: 10 }));
+      dispatch(fetchCategories());
+      dispatch(fetchRacks());
       dispatch(fetchStatCards());
     });
 
