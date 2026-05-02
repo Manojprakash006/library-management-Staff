@@ -6,18 +6,18 @@ import BookDetails from '../../Components/dashbord/Bookdetail';
 import Issueddetail from '../../Components/book/Issueddetail';
 import httpClient from '../../api/httpClient';
 import { API_END_POINTS } from '../../api/httpEndpoints';
-import { fetchBooks, fetchBooksAddedToday } from '../../store/features/books/booksThunks'
+import { fetchBooks, fetchBooksAddedToday, fetchCategories } from '../../store/features/books/booksThunks'
 import { setPagination } from '../../store/slices/booksSlice'
 import type { RootState, AppDispatch } from '../../store/store'
 import type { Book } from '../../store/features/books/booksService'
 import { fetchRacks } from '../../store/features/racks/racksThunks';
-import { X } from 'lucide-react';
+import { X, Search, ChevronDown } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Pagination from '../../Components/shared/Pagination';
 
 const Books = () => {
   const dispatch = useDispatch<AppDispatch>()
-  const { books, isLoading, page, limit, total, totalPages } = useSelector((state: RootState) => state.books)
+  const { books, isLoading, page, limit, total, totalPages, categories } = useSelector((state: RootState) => state.books)
   const { racks } = useSelector((state: RootState) => state.racks);
 
   const [search, setSearch] = useState("");
@@ -35,6 +35,7 @@ const Books = () => {
 
   useEffect(() => {
     dispatch(fetchRacks());
+    dispatch(fetchCategories());
   }, [dispatch]);
 
   useEffect(() => {
@@ -70,6 +71,17 @@ const Books = () => {
   const [issueddetailOpen,setIssueddetailOpen]=useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasFetched, setHasFetched] = useState(false);
+
+  // Search terms and dropdown states
+  const [catSearch, setCatSearch] = useState("");
+  const [rackSearch, setRackSearch] = useState("");
+  const [shelfSearch, setShelfSearch] = useState("");
+  const [showCatList, setShowCatList] = useState(false);
+  const [showRackList, setShowRackList] = useState(false);
+  const [showShelfList, setShowShelfList] = useState(false);
+  const [isCreatingCategory, setIsCreatingCategory] = useState(false);
+  const [isCreatingRack, setIsCreatingRack] = useState(false);
+  const [isCreatingShelf, setIsCreatingShelf] = useState(false);
 
   const [formData, setFormData] = useState({
     bookId: "",
@@ -181,6 +193,9 @@ const Books = () => {
         quantity: "1",
         rating: "0",
       });
+      setCatSearch("");
+      setRackSearch("");
+      setShelfSearch("");
     } catch (error: any) {
       console.error("Failed to add book:", error);
       toast.error(error.response?.data?.message || "Failed to add book");
@@ -298,19 +313,82 @@ const Books = () => {
             <label className="text-sm font-semibold ">
               Category <span className="text-red-500">*</span>
             </label>
-            <select
-              value={formData.category}
-              onChange={(e) => handleChange("category", e.target.value)}
-              className="w-full border border-gray-100 p-2 rounded"
-            >
-              <option value="">Select category</option>
-              <option value="Programming">Programming</option>
-              <option value="Fiction">Fiction</option>
-              <option value="Non Fiction">Non Fiction</option>
-              <option value="Science">Science</option>
-              <option value="Technology">Technology</option>
-              <option value="Computer Science">Computer Science</option>
-            </select>
+            <div className="relative">
+              {isCreatingCategory ? (
+                <div className="flex gap-2 animate-in slide-in-from-left-2 duration-300">
+                  <input
+                    autoFocus
+                    value={formData.category}
+                    onChange={(e) => handleChange("category", e.target.value)}
+                    placeholder="Enter new category..."
+                    className="w-full border border-[#4F39F6] p-2 rounded bg-white shadow-sm outline-none"
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape" || e.key === "Enter") {
+                        setIsCreatingCategory(false);
+                      }
+                    }}
+                  />
+                  <button
+                    onClick={() => {
+                      setIsCreatingCategory(false);
+                      handleChange("category", "");
+                    }}
+                    className="px-3 bg-gray-100 text-gray-500 rounded hover:bg-gray-200 transition-colors"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              ) : (
+                <div className="relative">
+                  <div 
+                    className="w-full border border-gray-100 p-2 rounded flex items-center justify-between cursor-pointer focus-within:border-[#4F39F6] transition-all"
+                    onClick={() => setShowCatList(!showCatList)}
+                  >
+                    <input
+                      type="text"
+                      className="bg-transparent outline-none w-full cursor-pointer"
+                      placeholder={formData.category || "Select or Search category"}
+                      value={catSearch}
+                      onChange={(e) => {
+                        setCatSearch(e.target.value);
+                        setShowCatList(true);
+                      }}
+                    />
+                    <ChevronDown size={16} className={`text-gray-400 transition-transform ${showCatList ? 'rotate-180' : ''}`} />
+                  </div>
+
+                  {showCatList && (
+                    <div className="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded shadow-xl max-h-60 overflow-y-auto">
+                      <div 
+                        className="px-4 py-2 text-sm text-[#4F39F6] font-bold hover:bg-gray-50 cursor-pointer border-b border-gray-100"
+                        onClick={() => {
+                          setIsCreatingCategory(true);
+                          if (catSearch) handleChange("category", catSearch);
+                          setShowCatList(false);
+                        }}
+                      >
+                        + Create New Category {catSearch ? `"${catSearch}"` : ""}
+                      </div>
+                      {categories
+                        .filter(cat => cat.toLowerCase().includes(catSearch.toLowerCase()))
+                        .map((cat) => (
+                          <div 
+                            key={cat} 
+                            className={`px-4 py-2 text-sm hover:bg-gray-50 cursor-pointer ${formData.category === cat ? 'bg-blue-50 text-[#4F39F6]' : ''}`}
+                            onClick={() => {
+                              handleChange("category", cat);
+                              setCatSearch("");
+                              setShowCatList(false);
+                            }}
+                          >
+                            {cat}
+                          </div>
+                        ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
             {errors.category && (
               <p className="text-red-500 text-xs mt-1">{errors.category}</p>
             )}
@@ -353,65 +431,90 @@ const Books = () => {
             <label className="text-sm font-bold">
               Rack Number <span className="text-red-500">*</span>
             </label>
-            <div className="relative group">
-              {formData.rackNumber === "NEW_RACK_MODE" || (formData.rackNumber && !racks.find((r: any) => r.rackNumber === formData.rackNumber)) ? (
+            <div className="relative">
+              {isCreatingRack ? (
                 <div className="flex gap-2 animate-in slide-in-from-left-2 duration-300">
                   <input
                     autoFocus
-                    value={formData.rackNumber === "NEW_RACK_MODE" ? "" : formData.rackNumber}
+                    value={formData.rackNumber}
                     onChange={(e) => handleChange("rackNumber", e.target.value)}
                     placeholder="Enter new rack name..."
-                    className="mt-1 flex-1 rounded-lg px-4 py-3 text-sm outline-none border border-[#4F39F6] bg-white shadow-sm"
+                    className="w-full border border-[#4F39F6] p-2 rounded bg-white shadow-sm outline-none"
                     onKeyDown={(e) => {
-                      if (e.key === "Escape") {
-                        handleChange("rackNumber", "");
+                      if (e.key === "Escape" || e.key === "Enter") {
+                        setIsCreatingRack(false);
                       }
                     }}
                   />
-                  <button 
-                    onClick={() => handleChange("rackNumber", "")}
-                    className="mt-1 px-3 bg-gray-100 text-gray-500 rounded-lg hover:bg-gray-200 transition-colors"
-                    title="Cancel"
+                  <button
+                    onClick={() => {
+                      setIsCreatingRack(false);
+                      handleChange("rackNumber", "");
+                    }}
+                    className="px-3 bg-gray-100 text-gray-500 rounded hover:bg-gray-200 transition-colors"
                   >
                     <X size={14} />
                   </button>
                 </div>
               ) : (
-                <>
-                  <select
-                    value={formData.rackNumber}
-                    onChange={(e) => {
-                      handleChange("rackNumber", e.target.value);
-                    }}
-                    className={`mt-1 w-full rounded-lg px-4 py-3 text-sm transition-all appearance-none outline-none border ${
-                      errors.rackNumber ? 'border-red-500 bg-red-50' : 'bg-[#F9FAFB] border-transparent focus:border-[#4F39F6] focus:bg-white'
-                    }`}
+                <div className="relative">
+                  <div 
+                    className="w-full border border-gray-100 p-2 rounded flex items-center justify-between cursor-pointer focus-within:border-[#4F39F6] transition-all"
+                    onClick={() => setShowRackList(!showRackList)}
                   >
-                    <option value="">Select a Rack</option>
-                    {racks.map((rack: any) => {
-                      const bookCount = rack.totalBooks || 0;
-                      const totalQty = rack.totalQuantity || 0;
-                      const capacity = rack.capacity || 50;
-                      const isFull = totalQty >= capacity;
-                      return (
-                        <option 
-                          key={rack.rackNumber} 
-                          value={rack.rackNumber}
-                          disabled={isFull}
-                          className={isFull ? "text-red-400 bg-red-50" : "text-gray-900"}
-                        >
-                          {rack.rackNumber} — {bookCount} Books, {isFull ? 'FULL' : `${totalQty}/${capacity} Copies Filled`}
-                        </option>
-                      );
-                    })}
-                    <option value="NEW_RACK_MODE" className="text-[#4F39F6] font-bold">+ Create New Rack</option>
-                  </select>
-                  <div className="absolute right-3 top-[18px] pointer-events-none text-gray-400 group-hover:text-gray-600">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="m6 9 6 6 6-6"/>
-                    </svg>
+                    <input
+                      type="text"
+                      className="bg-transparent outline-none w-full cursor-pointer"
+                      placeholder={formData.rackNumber || "Select or Search Rack"}
+                      value={rackSearch}
+                      onChange={(e) => {
+                        setRackSearch(e.target.value);
+                        setShowRackList(true);
+                      }}
+                    />
+                    <ChevronDown size={16} className={`text-gray-400 transition-transform ${showRackList ? 'rotate-180' : ''}`} />
                   </div>
-                </>
+
+                  {showRackList && (
+                    <div className="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded shadow-xl max-h-60 overflow-y-auto">
+                      <div 
+                        className="px-4 py-2 text-sm text-[#4F39F6] font-bold hover:bg-gray-50 cursor-pointer border-b border-gray-100"
+                        onClick={() => {
+                          setIsCreatingRack(true);
+                          if (rackSearch) handleChange("rackNumber", rackSearch);
+                          setShowRackList(false);
+                        }}
+                      >
+                        + Create New Rack {rackSearch ? `"${rackSearch}"` : ""}
+                      </div>
+                      {racks
+                        .filter(rack => rack.rackNumber.toLowerCase().includes(rackSearch.toLowerCase()))
+                        .map((rack) => {
+                          const totalQty = rack.totalQuantity || 0;
+                          const capacity = rack.capacity || 50;
+                          const isFull = totalQty >= capacity;
+                          return (
+                            <div 
+                              key={rack.rackNumber} 
+                              className={`px-4 py-2 text-sm flex justify-between items-center hover:bg-gray-50 cursor-pointer ${formData.rackNumber === rack.rackNumber ? 'bg-blue-50 text-[#4F39F6]' : ''} ${isFull ? 'opacity-50 cursor-not-allowed' : ''}`}
+                              onClick={() => {
+                                if (!isFull) {
+                                  handleChange("rackNumber", rack.rackNumber);
+                                  setRackSearch("");
+                                  setShowRackList(false);
+                                }
+                              }}
+                            >
+                              <span>{rack.rackNumber}</span>
+                              <span className={`text-[10px] ${isFull ? 'text-red-500' : 'text-gray-400'}`}>
+                                {isFull ? 'FULL' : `${totalQty}/${capacity} Filled`}
+                              </span>
+                            </div>
+                          );
+                        })}
+                    </div>
+                  )}
+                </div>
               )}
             </div>
             {errors.rackNumber && (
@@ -421,71 +524,96 @@ const Books = () => {
 
           <div>
             <label className="text-sm font-semibold">Shelf Number</label>
-            <div className="relative group">
-              {formData.shelfNumber === "NEW_SHELF_MODE" || (formData.shelfNumber && formData.rackNumber && !racks.find((r: any) => r.rackNumber === formData.rackNumber)?.shelves?.[formData.shelfNumber]) ? (
+            <div className="relative">
+              {isCreatingShelf ? (
                 <div className="flex gap-2 animate-in slide-in-from-left-2 duration-300">
                   <input
                     autoFocus
-                    value={formData.shelfNumber === "NEW_SHELF_MODE" ? "" : formData.shelfNumber}
+                    value={formData.shelfNumber}
                     onChange={(e) => handleChange("shelfNumber", e.target.value)}
                     placeholder="e.g., S1, Shelf A"
-                    className="mt-1 flex-1 rounded-lg px-4 py-3 text-sm outline-none border border-[#4F39F6] bg-white shadow-sm"
+                    className="w-full border border-[#4F39F6] p-2 rounded bg-white shadow-sm outline-none"
                     onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        const val = (e.target as HTMLInputElement).value;
-                        if (val) handleChange("shelfNumber", val);
-                        else handleChange("shelfNumber", "");
-                      }
-                      if (e.key === "Escape") {
-                        handleChange("shelfNumber", "");
+                      if (e.key === "Escape" || e.key === "Enter") {
+                        setIsCreatingShelf(false);
                       }
                     }}
                   />
                   <button
-                    onClick={() => handleChange("shelfNumber", "")}
-                    className="mt-1 px-3 bg-gray-100 text-gray-500 rounded-lg hover:bg-gray-200 transition-colors"
+                    onClick={() => {
+                      setIsCreatingShelf(false);
+                      handleChange("shelfNumber", "");
+                    }}
+                    className="px-3 bg-gray-100 text-gray-500 rounded hover:bg-gray-200 transition-colors"
                   >
                     <X size={14} />
                   </button>
                 </div>
               ) : (
-                <>
-                  <select
-                    disabled={!formData.rackNumber || formData.rackNumber === "NEW_RACK_MODE"}
-                    value={formData.shelfNumber}
-                    onChange={(e) => {
-                      handleChange("shelfNumber", e.target.value);
-                    }}
-                    className={`mt-1 w-full rounded-lg px-4 py-3 text-sm transition-all appearance-none outline-none border ${errors.shelfNumber ? 'border-red-500 bg-red-50' : !formData.rackNumber ? 'bg-gray-50 text-gray-400 cursor-not-allowed border-transparent' : 'bg-[#F9FAFB] border-transparent focus:border-[#4F39F6] focus:bg-white'
-                      }`}
+                <div className="relative">
+                  <div 
+                    className={`w-full border border-gray-100 p-2 rounded flex items-center justify-between cursor-pointer focus-within:border-[#4F39F6] transition-all ${!formData.rackNumber ? 'bg-gray-100 cursor-not-allowed opacity-50' : ''}`}
+                    onClick={() => formData.rackNumber && setShowShelfList(!showShelfList)}
                   >
-                    <option value="">{formData.rackNumber ? 'Select a Shelf' : 'Select a Rack first'}</option>
-                    {formData.rackNumber && racks.find((r: any) => r.rackNumber === formData.rackNumber)?.shelves &&
-                      Object.values(racks.find((r: any) => r.rackNumber === formData.rackNumber)!.shelves!).map((shelf: any) => {
-                        const totalQty = shelf.totalQuantity || 0;
-                        const capacity = shelf.capacity || 10;
-                        const isFull = totalQty >= capacity;
-                        return (
-                          <option
-                            key={shelf.shelfNumber}
-                            value={shelf.shelfNumber}
-                            disabled={isFull}
-                            className={isFull ? "text-red-400 bg-red-50" : "text-gray-900"}
-                          >
-                            {shelf.shelfNumber} — {isFull ? 'FULL' : `${totalQty}/${capacity} Copies Filled`}
-                          </option>
-                        );
-                      })
-                    }
-                    <option value="NEW_SHELF_MODE" className="text-[#4F39F6] font-bold">+ Create New Shelf</option>
-                  </select>
-                  <div className="absolute right-3 top-[18px] pointer-events-none text-gray-400 group-hover:text-gray-600">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="m6 9 6 6 6-6" />
-                    </svg>
+                    <input
+                      type="text"
+                      disabled={!formData.rackNumber}
+                      className="bg-transparent outline-none w-full cursor-pointer disabled:cursor-not-allowed"
+                      placeholder={formData.shelfNumber || (formData.rackNumber ? "Select or Search Shelf" : "Select Rack first")}
+                      value={shelfSearch}
+                      onChange={(e) => {
+                        setShelfSearch(e.target.value);
+                        setShowShelfList(true);
+                      }}
+                    />
+                    <ChevronDown size={16} className={`text-gray-400 transition-transform ${showShelfList ? 'rotate-180' : ''}`} />
                   </div>
-                </>
+
+                  {showShelfList && formData.rackNumber && (
+                    <div className="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded shadow-xl max-h-60 overflow-y-auto">
+                      <div 
+                        className="px-4 py-2 text-sm text-[#4F39F6] font-bold hover:bg-gray-50 cursor-pointer border-b border-gray-100"
+                        onClick={() => {
+                          setIsCreatingShelf(true);
+                          if (shelfSearch) handleChange("shelfNumber", shelfSearch);
+                          setShowShelfList(false);
+                        }}
+                      >
+                        + Create New Shelf {shelfSearch ? `"${shelfSearch}"` : ""}
+                      </div>
+                      {(() => {
+                        const selectedRack = racks.find((r: any) => r.rackNumber === formData.rackNumber);
+                        if (!selectedRack || !selectedRack.shelves) return null;
+                        
+                        return Object.values(selectedRack.shelves)
+                          .filter((shelf: any) => shelf.shelfNumber.toLowerCase().includes(shelfSearch.toLowerCase()))
+                          .map((shelf: any) => {
+                            const totalQty = shelf.totalQuantity || 0;
+                            const capacity = shelf.capacity || 10;
+                            const isFull = totalQty >= capacity;
+                            return (
+                              <div 
+                                key={shelf.shelfNumber} 
+                                className={`px-4 py-2 text-sm flex justify-between items-center hover:bg-gray-50 cursor-pointer ${formData.shelfNumber === shelf.shelfNumber ? 'bg-blue-50 text-[#4F39F6]' : ''} ${isFull ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                onClick={() => {
+                                  if (!isFull) {
+                                    handleChange("shelfNumber", shelf.shelfNumber);
+                                    setShelfSearch("");
+                                    setShowShelfList(false);
+                                  }
+                                }}
+                              >
+                                <span>{shelf.shelfNumber}</span>
+                                <span className={`text-[10px] ${isFull ? 'text-red-500' : 'text-gray-400'}`}>
+                                  {isFull ? 'FULL' : `${totalQty}/${capacity} Filled`}
+                                </span>
+                              </div>
+                            );
+                          });
+                      })()}
+                    </div>
+                  )}
+                </div>
               )}
             </div>
             {errors.shelfNumber && (
