@@ -24,3 +24,15 @@ export const fetchBooksAddedToday = createAsyncThunk<Book[], void>(
     }
   }
 );
+
+export const fetchCategories = createAsyncThunk<string[], void>(
+  'books/fetchCategories',
+  async (_, { rejectWithValue }) => {
+    try {
+      const categories = await booksService.fetchCategories();
+      return categories;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to fetch categories');
+    }
+  }
+);
