@@ -14,6 +14,7 @@ const Header = () => {
   const navigate = useNavigate();
   const { profile } = useSelector((state: RootState) => state.myProfile);
   const { unreadCount } = useSelector((state: RootState) => state.notifications);
+  const { info: libInfo } = useSelector((state: RootState) => state.libraryInfo);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   useEffect(() => {
@@ -69,8 +70,8 @@ const Header = () => {
             {profile ? getInitials(profile.fullName) : "?"}
           </div>
           <div>
-            <h1 className="text-base sm:text-lg ">Staff Panel</h1>
-            <div className="flex items-center gap-2 text-xs sm:text-sm">
+            <h1 className="text-lg sm:text-xl font-bold">{libInfo?.libraryName || "Staff Panel"}</h1>
+            <div className="flex items-center gap-2 text-sm sm:text-base font-semibold">
               <span>Welcome: {profile ? profile.fullName : "Loading..."}</span>
               <span className="bg-blue-500 px-2 py-0.5 rounded text-xs">
                 {profile ? profile.staffId : "..."}

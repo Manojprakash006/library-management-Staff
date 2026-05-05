@@ -11,11 +11,13 @@ import { fetchRacks } from '../store/features/racks/racksThunks';
 import { fetchStatCards } from '../store/features/dashboard/dashboardThunks';
 import type { AppDispatch } from '../store/store';
 import { registerPushNotifications } from '../services/pushService';
+import { fetchLibraryInfo, setLibraryInfo } from '../store/slices/libraryInfoSlice';
 
 const MainLayout = () => {
   const dispatch = useDispatch<AppDispatch>();
 
   useEffect(() => {
+    dispatch(fetchLibraryInfo());
     if ("Notification" in window) {
       Notification.requestPermission().then(permission => {
         if (permission === "granted") {
@@ -59,6 +61,10 @@ const MainLayout = () => {
 
     socketService.on('FINES_UPDATED', () => {
       dispatch(fetchStatCards());
+    });
+
+    socketService.on('library_info_updated', (updatedConfig) => {
+      dispatch(setLibraryInfo(updatedConfig));
     });
 
     return () => {
