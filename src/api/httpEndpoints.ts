@@ -1,7 +1,7 @@
 export const API_END_POINTS = {
   auth: {
     login: "/library/members/staff/login",
-    logout: "/library/members/auth/logout",
+    logout: "/library/members/staff/logout",
   },
 
   dashboard: {
