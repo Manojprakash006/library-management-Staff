@@ -22,8 +22,8 @@ const BookDetails: React.FC<Props> = ({ onClose, book }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/30 flex justify-center items-center" style={{ fontFamily: FONT.f1 }}>
-      <div className="bg-white rounded-2xl w-[600px] p-6 max-h-[90vh] overflow-y-auto">
+    <div className="  fixed inset-0 bg-black/30 flex justify-center items-center  " style={{ fontFamily: FONT.f1 }}>
+      <div className="bg-white rounded-2xl w-[600px] p-6 max-h-[90vh] overflow-y-auto  ">
         <div className="flex justify-between items-start mb-4">
           <div className="flex gap-3">
             <div className="text-white p-2 rounded-xl">
@@ -89,7 +89,7 @@ const BookDetails: React.FC<Props> = ({ onClose, book }) => {
             <p className="font-semibold">{formatDate(book.createdAt)}</p>
           </div>
           <div>
-            <p className="text-sm text-gray-500">Shelf Number</p>
+            <p className="text-sm text-gray-500">Shelf Number</p> 
             <p className="font-semibold">{book.shelfNumber || "N/A"}</p>
           </div>
           <div>

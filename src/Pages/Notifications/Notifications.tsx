@@ -7,7 +7,8 @@ import toast from 'react-hot-toast';
 import {
   fetchNotifications,
   markNotificationAsRead,
-  markAllNotificationsAsRead,
+  markAllNotificationsAsRead,  
+  
 } from '../../store/features/notifications/notificationsThunks';
 import { type RootState, type AppDispatch } from '../../store/store';
 import { type Notification } from '../../store/features/notifications/notificationsService';

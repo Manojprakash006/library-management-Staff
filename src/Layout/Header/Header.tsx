@@ -9,7 +9,7 @@ import { logout } from "../../store/features/auth/authThunks";
 import { fetchUnreadNotifications } from "../../store/features/notifications/notificationsThunks";
 import { type RootState, type AppDispatch } from "../../store/store";
 
-const Header = () => {
+const Header = () => {   
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const { profile } = useSelector((state: RootState) => state.myProfile);
