@@ -1,12 +1,12 @@
 export const API_END_POINTS = {
   auth: {
     login: "/library/members/staff/login",
-    logout: "/library/members/auth/logout",
+    logout: "/library/members/staff/logout",
   },
 
   dashboard: {
     statCards: "/library/members/staff-dashboard/stats",
-    booksAddedToday: "/library/members/staff-dashboard/books-added-today",
+    booksAddedToday: "/library/members/staff-dashboard/books-added-today-list",
     // recentActivities: "/library/members/staff-dashboard/recent-activities",
     rackDistribution: "/library/members/staff-dashboard/rack-distribution",
     books: "/library/members/staff-dashboard/books",
@@ -29,6 +29,7 @@ export const API_END_POINTS = {
     update: "/library/books/books/:id",
     delete: "/library/books/books/:id",
     getReviews: "/library/books/books/reviews/:bookId",
+    categories: "/library/books/books/categories/all",
   },
 
   issueBooks: {
@@ -50,5 +51,6 @@ export const API_END_POINTS = {
     get: "/library/members/notifications/member/my-notifications",
     Read: "/library/members/notifications/:id/read",
     markallread: "/library/members/notifications/mark-all-read",
+    subscribePush: "/library/members/notifications/subscribe-push",
   }
 };

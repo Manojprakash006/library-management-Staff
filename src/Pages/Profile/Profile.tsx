@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { FONT, COLORS } from "../../constant/Constant";
 import { fetchMyProfile } from "../../store/features/myProfile/myProfileThunks";
 import { type RootState, type AppDispatch } from "../../store/store";
+import camera from "../../assets/profile/Label.png"
 
 const Profile: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -19,12 +20,10 @@ const Profile: React.FC = () => {
     }
   }, [dispatch]);
 
-  // Helper to get initials from name
   const getInitials = (fullName: string) => {
     return fullName ? fullName.charAt(0).toUpperCase() : "?";
   };
 
-  // Format date
   const formatDate = (dateString?: string) => {
     if (!dateString) return "N/A";
     return new Date(dateString).toLocaleDateString("en-US", {
@@ -94,11 +93,7 @@ const Profile: React.FC = () => {
               <div
                 className="w-20 h-20 rounded-full flex items-center justify-center font-bold text-white"
                 style={{ background: `linear-gradient(90deg, ${COLORS.header.h1} 0%, ${COLORS.header.h2} 50%, ${COLORS.header.h3} 100%)` }}>
-                {getInitials(profile.fullName)}
-              </div>
-
-              <div className="absolute bottom-0 right-0 w-8 h-8">
-                <img src="src/assets/profile/Label.png" alt="camera" />
+                  {getInitials(profile.fullName)}
               </div>
             </div>
 

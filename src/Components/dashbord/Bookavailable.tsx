@@ -8,8 +8,9 @@ type Props = {
 const BookAvailableDetails: React.FC<Props> = ({ onClose }) => {
   return (
     <div
-      className="fixed inset-0 bg-black/30 flex flex-wrap justify-center items-center"
-      style={{ fontFamily: FONT.f1 }}>
+      className="fixed inset-0 bg-black/30 flex flex-wrap justify-center items-center overflow-hidden"
+      style={{ fontFamily: FONT.f1 }}
+    >
       <div className="bg-white rounded-2xl w-[650px] p-6">
         <div className="flex justify-between items-start mb-4">
           <div className="flex gap-3">

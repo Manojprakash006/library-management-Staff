@@ -20,7 +20,7 @@ const dashboardService = {
       todayBookAdded: stats.todayBookAdded || 0,
     };
   },
-  getBooksAddedToday: async () => {
+  getBooksAddedTodayListApi: async () => {
     const response = await httpClient.get(API_END_POINTS.dashboard.booksAddedToday);
     return response.data;
   },

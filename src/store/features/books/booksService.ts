@@ -36,9 +36,15 @@ const fetchBooksAddedToday = async (): Promise<Book[]> => {
   return response.data?.data || [];
 };
 
+const fetchCategories = async (): Promise<string[]> => {
+  const response = await httpClient.get(API_END_POINTS.books.categories);
+  return response.data?.data || [];
+};
+
 const booksService = {
   fetchBooks,
   fetchBooksAddedToday,
+  fetchCategories,
 };
 
 export default booksService;

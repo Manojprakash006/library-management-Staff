@@ -10,7 +10,7 @@ const AvailableBookDetails: React.FC<Props> = ({ onClose }) => {
      <div
           className="fixed inset-0 bg-black/30 flex justify-center items-center px-2 sm:px-4 z-0"
           style={{ fontFamily: FONT.f1 }} >
-          <div className="bg-white rounded-2xl w-full sm:w-[90%] md:w-[600px] p-4 sm:p-6 max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-2xl w-full sm:w-[90%] md:w-[600px] p-4 sm:p-6 max-h-[90vh] ">
           <div className="flex justify-between items-start mb-4">
       <div className="flex gap-3">
        <div className="p-2 rounded-xl">

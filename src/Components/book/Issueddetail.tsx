@@ -1,11 +1,13 @@
 import React from "react";
 import { FONT } from "../../constant/Constant";
+import type { Book } from "../../store/features/books/booksService";
 
 type Props = {
   onClose: () => void;
+  
 };
 
-const Issueddetail: React.FC<Props> = ({ onClose }) => {
+const Issueddetail: React.FC<Props> = ({ onClose}) => {
   return (
     <div
       className="fixed inset-0 bg-black/30 flex justify-center items-center px-2 sm:px-4"

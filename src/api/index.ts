@@ -47,6 +47,10 @@ class Client {
       getAll: () => httpClient.get(API_END_POINTS.racks.getAll),
       getByNumber: (rackNumber: string) => httpClient.get(API_END_POINTS.racks.getByNumber.replace(":rackNumber", rackNumber)),
     },
+
+    notifications: {
+      subscribePush: (subscription: any) => httpClient.post(API_END_POINTS.Notifications.subscribePush, subscription),
+    },
   };
 }
 

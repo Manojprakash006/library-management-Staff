@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { FONT, COLORS } from "../../constant/Constant";
 import { login } from "../../store/features/auth/authThunks";
+import { fetchLibraryInfo } from "../../store/slices/libraryInfoSlice";
 import type { AppDispatch, RootState } from "../../store/store";
 import eyeIcon from "../../assets/Login/eyeIcon.png";
 import closedEyeIcon from "../../assets/login/closedEyeIcon.png";
@@ -17,9 +18,11 @@ function Login() {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const { isLoading, error, user } = useSelector((state: RootState) => state.auth);
+  const { info: libInfo } = useSelector((state: RootState) => state.libraryInfo);
 
   // Redirect if already logged in
   React.useEffect(() => {
+    dispatch(fetchLibraryInfo());
     if (user) {
       navigate("/dashboard");
     }
@@ -46,7 +49,6 @@ function Login() {
       className="min-h-screen border border-gray-200 flex flex-col md:flex-row"
       style={{ fontFamily: FONT.f1 }}>
       <div className=" text-white p-6 md:p-10 md:w-1/2" style={{ background: `linear-gradient(90deg, ${COLORS.login.l1} 40%, ${COLORS.login.l2} 100%, ${COLORS.login.l3} 40%)` }}>
-        <p className="mb-6">← Back to Home</p>
 
         <div className=" flex gap-5">
 
@@ -55,7 +57,7 @@ function Login() {
             className="w-10 h-10 mb-4" />
           <div>
 
-            <h2 className="text-lg font-bold">City Library</h2>
+            <h2 className="text-lg font-bold">{libInfo?.libraryName || "City Library"}</h2>
             <p className="text-sm mb-8">Management System</p>
           </div>
 
