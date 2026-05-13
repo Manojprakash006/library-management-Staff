@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useMemo } from "react";
+import { useEffect, useRef, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { COLORS, FONT } from "../../constant/Constant";
 import { fetchMyActivityLogs } from "../../store/features/activityLogs/activityLogsThunks";
@@ -6,7 +6,7 @@ import { type RootState, type AppDispatch } from "../../store/store";
 
 const Activity: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { totalActivitiesBooksAdded, todaysActivitiesBooksAdded, recentActivities, isLoading, error } = useSelector(
+  const { recentActivities, isLoading, error } = useSelector(
     (state: RootState) => state.activityLogs
   );
 

@@ -4,10 +4,10 @@ import type { Book } from "../../store/features/books/booksService";
 
 type Props = {
   onClose: () => void;
-  
+  book: Book;
 };
 
-const Issueddetail: React.FC<Props> = ({ onClose}) => {
+const Issueddetail: React.FC<Props> = ({ onClose, book }) => {
   return (
     <div
       className="fixed inset-0 bg-black/30 flex justify-center items-center px-2 sm:px-4"
@@ -39,63 +39,63 @@ const Issueddetail: React.FC<Props> = ({ onClose}) => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-6 sm:gap-x-10 mt-6">
           <div>
             <p className="text-xs sm:text-sm text-gray-500">Book ID</p>
-            <p className="font-semibold text-sm sm:text-base">5</p>
+            <p className="font-semibold text-sm sm:text-base">{book.bookId || book._id}</p>
           </div>
 
           <div>
             <p className="text-xs sm:text-sm text-gray-500">Location</p>
             <span className="bg-orange-500 text-white px-3 py-1 rounded-full text-[10px] sm:text-xs">
-              Issued
+              {book.status}
             </span>
           </div>
 
           <div>
             <p className="text-xs sm:text-sm text-gray-500">Title</p>
             <p className="font-semibold text-sm sm:text-base">
-              Introduction to Algorithms
+              {book.title}
             </p>
           </div>
 
           <div>
             <p className="text-xs sm:text-sm text-gray-500">Category</p>
             <p className="font-semibold text-sm sm:text-base">
-              Computer Science
+              {book.category}
             </p>
           </div>
 
           <div>
             <p className="text-xs sm:text-sm text-gray-500">Author</p>
             <p className="font-semibold text-sm sm:text-base">
-              Thomas H. Cormen
+              {book.author}
             </p>
           </div>
 
           <div>
             <p className="text-xs sm:text-sm text-gray-500">Publisher</p>
-            <p className="font-semibold text-sm sm:text-base">MIT Press</p>
+            <p className="font-semibold text-sm sm:text-base">{book.publisher || "N/A"}</p>
           </div>
 
           <div>
             <p className="text-xs sm:text-sm text-gray-500">ISBN</p>
             <p className="font-semibold text-sm sm:text-base">
-              978-0-262-03384-8
+              {book.isbn || "N/A"}
             </p>
           </div>
 
           <div>
             <p className="text-xs sm:text-sm text-gray-500">Rack Number</p>
-            <p className="font-semibold text-sm sm:text-base">04</p>
+            <p className="font-semibold text-sm sm:text-base">{book.rackNumber}</p>
           </div>
 
           <div>
             <p className="text-xs sm:text-sm text-gray-500">Publish Year</p>
-            <p className="font-semibold text-sm sm:text-base">2009</p>
+            <p className="font-semibold text-sm sm:text-base">{book.publishYear || "N/A"}</p>
           </div>
 
           <div>
             <p className="text-xs sm:text-sm text-gray-500">Date Added</p>
             <p className="font-semibold text-sm sm:text-base">
-              Mar 1st, 2026
+              {book.createdAt ? new Date(book.createdAt).toLocaleDateString() : "N/A"}
             </p>
           </div>
         </div>

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import BookDetails from "./Bookdetail";
 import type { RootState } from "../../store/store";

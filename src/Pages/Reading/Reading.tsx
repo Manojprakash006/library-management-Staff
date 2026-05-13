@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { COLORS, FONT } from '../../constant/Constant';
-import { fetchTodaysVisitors, checkInMember } from '../../store/features/libraryVisits/libraryVisitsThunks'
+import { fetchTodaysVisitors } from '../../store/features/libraryVisits/libraryVisitsThunks'
 import type { RootState, AppDispatch } from '../../store/store'
 import type { LibraryVisit } from '../../store/features/libraryVisits/libraryVisitsService'
 
@@ -9,11 +9,7 @@ const Reading = () => {
   const dispatch = useDispatch<AppDispatch>()
   const { visits, isLoading } = useSelector((state: RootState) => state.libraryVisits)
 
-  const [memberId, setMemberId] = useState("");
-  const [bookId, setBookId] = useState("");
-  const [notes, setNotes] = useState("");
   const [search, setSearch] = useState("");
-  const [notification, setNotification] = useState<{type: 'success' | 'error', message: string} | null>(null)
 
   const hasFetchedRef = useRef(false);
 
@@ -34,37 +30,6 @@ const Reading = () => {
     );
   }, [visits, search]);
 
-  const handleCheckIn = async () => {
-    if (!memberId) {
-      setNotification({ type: 'error', message: 'Please enter Member ID' })
-      setTimeout(() => setNotification(null), 3000)
-      return
-    }
-
-    try {
-      await dispatch(checkInMember({
-        memberId,
-        bookId: bookId || undefined,
-        notes: notes || undefined,
-        purpose: 'reading'
-      })).unwrap()
-
-      setNotification({ type: 'success', message: 'Member checked in successfully!' })
-      setTimeout(() => setNotification(null), 3000)
-
-      // Reset form
-      setMemberId("")
-      setBookId("")
-      setNotes("")
-
-      // Refresh visitors list
-      dispatch(fetchTodaysVisitors())
-    } catch (error: any) {
-      setNotification({ type: 'error', message: error || 'Failed to check in member' })
-      setTimeout(() => setNotification(null), 5000)
-    }
-  }
-
   const formatTime = (dateString: string) => {
     if (!dateString) return 'N/A'
     const date = new Date(dateString)
@@ -79,14 +44,6 @@ const Reading = () => {
 
   return (
     <div className="p-6 min-h-screen" style={{ fontFamily: FONT.f1 }}>
-      {notification && (
-        <div className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-lg shadow-lg ${
-          notification.type === 'success' ? 'bg-green-500' : 'bg-red-500'
-        } text-white`}>
-          {notification.message}
-        </div>
-      )}
-
       <div className=" mx-auto space-y-6">
        
         <div className=" border border-purple-100 flex  rounded-lg p-4" style={{background:COLORS.books.b2}}>
