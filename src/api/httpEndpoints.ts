@@ -32,13 +32,21 @@ export const API_END_POINTS = {
     categories: "/library/books/books/categories/all",
   },
 
+  members: {
+    getAll: "/library/members/members",
+    getById: "/library/members/members/:id",
+    create: "/library/members/members",
+    update: "/library/members/members/:id",
+    delete: "/library/members/members/:id",
+  },
+
   issueBooks: {
-    getAll: "/library/issues/issue-books",
-    getById: "/library/issues/issue-books/:id",
-    create: "/library/issues/issue-books",
-    update: "/library/issues/issue-books/:id",
-    return: "/library/issues/issue-books/:id/return",
-    delete: "/library/issues/issue-books/:id",
+    getAll: "/library/issues/issues",
+    getById: "/library/issues/issues/:id",
+    create: "/library/issues/issues",
+    update: "/library/issues/issues/:id",
+    return: "/library/issues/issues/:id/return",
+    delete: "/library/issues/issues/:id",
   },
 
   racks: {

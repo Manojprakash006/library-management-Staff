@@ -5,6 +5,8 @@ export interface StatCardsResponse {
   totalBooks: number;
   availableBooks: number;
   issuedBooks: number;
+  damagedBooks: number;
+  lostBooks: number;
   todayBookAdded: number;
 }
 
@@ -17,6 +19,8 @@ const dashboardService = {
       totalBooks: stats.totalBooks || 0,
       availableBooks: stats.availableBooks || 0,
       issuedBooks: stats.issuedBooks || 0,
+      damagedBooks: stats.damagedBooks || 0,
+      lostBooks: stats.lostBooks || 0,
       todayBookAdded: stats.todayBookAdded || 0,
     };
   },

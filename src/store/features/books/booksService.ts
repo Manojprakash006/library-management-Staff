@@ -21,6 +21,8 @@ export interface Book {
   status: string;
   description?: string;
   quantity?: number;
+  damagedQuantity?: number;
+  lostQuantity?: number;
   coverUrl?: string;
   createdAt?: string;
   updatedAt?: string;

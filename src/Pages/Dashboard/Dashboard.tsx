@@ -21,6 +21,8 @@ const Dashboard: React.FC = () => {
     totalBooks,
     availableBooks,
     issuedBooks,
+    damagedBooks,
+    lostBooks,
     todayBookAdded,
     booksAddedToday,
     isLoading
@@ -109,6 +111,30 @@ const Dashboard: React.FC = () => {
         </div>
 
       
+        <div className="text-white p-5 rounded-xl shadow flex justify-between items-center"
+          style={{ background: `linear-gradient(90deg, ${COLORS.Dashboard.primary} 0%, ${COLORS.Dashboard.secondry} 100%)` }}>
+          <div>
+            <h3 className="text-sm">Damaged Books</h3>
+            <h1 className="text-3xl font-bold mt-2">{isLoading ? "..." : damagedBooks}</h1>
+            <p className="text-xs mt-2">Copies Needing Repair</p>
+          </div>
+          <div>
+            <img src="src/assets/dashbordicon/Container (1).png" className="w-12 h-12" style={{ filter: 'hue-rotate(180deg)' }} />
+          </div>
+        </div>
+
+        <div className="text-white p-5 rounded-xl shadow flex justify-between items-center"
+          style={{ background: `linear-gradient(90deg, ${COLORS.Dcard3.primary} 0%, ${COLORS.Dcard3.secondry} 100%)` }}>
+          <div>
+            <h3 className="text-sm">Lost Books</h3>
+            <h1 className="text-3xl font-bold mt-2">{isLoading ? "..." : lostBooks}</h1>
+            <p className="text-xs mt-2">Missing Copies</p>
+          </div>
+          <div>
+            <img src="src/assets/dashbordicon/Container (3).png" className="w-12 h-12" style={{ filter: 'hue-rotate(280deg)' }} />
+          </div>
+        </div>
+
         <div className="text-white p-5 rounded-xl shadow flex justify-between items-center"
           style={{ background: `linear-gradient(90deg, ${COLORS.cDcard4.primary} 0%, ${COLORS.cDcard4.secondry} 100%)` }}>
           <div>

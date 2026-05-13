@@ -33,13 +33,21 @@ class Client {
       delete: (id: string) => httpClient.delete(API_END_POINTS.books.delete.replace(":id", id)),
       getReviews: (bookId: string) => httpClient.get(API_END_POINTS.books.getReviews.replace(":bookId", bookId)),
     },
+    
+    members: {
+      getAll: (params?: any) => httpClient.get(API_END_POINTS.members.getAll, params),
+      getById: (id: string) => httpClient.get(API_END_POINTS.members.getById.replace(":id", id)),
+      create: (data: any) => httpClient.post(API_END_POINTS.members.create, data),
+      update: (id: string, data: any) => httpClient.update(API_END_POINTS.members.update.replace(":id", id), data),
+      delete: (id: string) => httpClient.delete(API_END_POINTS.members.delete.replace(":id", id)),
+    },
 
     issueBooks: {
       getAll: () => httpClient.get(API_END_POINTS.issueBooks.getAll),
       getById: (id: string) => httpClient.get(API_END_POINTS.issueBooks.getById.replace(":id", id)),
       create: (data: any) => httpClient.post(API_END_POINTS.issueBooks.create, data),
       update: (id: string, data: any) => httpClient.update(API_END_POINTS.issueBooks.update.replace(":id", id), data),
-      return: (id: string) => httpClient.update(API_END_POINTS.issueBooks.return.replace(":id", id), {}),
+      return: (id: string, data: any = {}) => httpClient.update(API_END_POINTS.issueBooks.return.replace(":id", id), data),
       delete: (id: string) => httpClient.delete(API_END_POINTS.issueBooks.delete.replace(":id", id)),
     },
 

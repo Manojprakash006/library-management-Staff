@@ -14,6 +14,8 @@ import { fetchRacks } from '../../store/features/racks/racksThunks';
 import { X, ChevronDown } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Pagination from '../../Components/shared/Pagination';
+import ReturnBookModal from '../../Components/book/ReturnBookModal';
+import IssueBook from '../../Components/IssueBook/IssueBook';
 
 const Books = () => {
   const dispatch = useDispatch<AppDispatch>()
@@ -69,6 +71,8 @@ const Books = () => {
   const [Bookavailabledetail,setBookavailabledetail]=useState(false);
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [issueddetailOpen,setIssueddetailOpen]=useState(false);
+  const [returnModalOpen, setReturnModalOpen] = useState(false);
+  const [showIssueBook, setShowIssueBook] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasFetched, setHasFetched] = useState(false);
 
@@ -103,6 +107,8 @@ const Books = () => {
     description: "",
     quantity: "1",
     rating: "0",
+    damagedQuantity: "0",
+    lostQuantity: "0",
   });
 
   const handleChange = (field: string, value: string) => {
@@ -162,6 +168,8 @@ const Books = () => {
         price: formData.price ? parseFloat(formData.price) : undefined,
         quantity: formData.quantity ? parseInt(formData.quantity) : 1,
         rating: formData.rating !== "" ? Number(formData.rating) : undefined,
+        damagedQuantity: formData.damagedQuantity ? parseInt(formData.damagedQuantity) : 0,
+        lostQuantity: formData.lostQuantity ? parseInt(formData.lostQuantity) : 0,
       };
 
       await httpClient.post(API_END_POINTS.books.create, bookData);
@@ -193,6 +201,8 @@ const Books = () => {
         description: "",
         quantity: "1",
         rating: "0",
+        damagedQuantity: "0",
+        lostQuantity: "0",
       });
       setCatSearch("");
       setRackSearch("");
@@ -203,6 +213,15 @@ const Books = () => {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleReturnSuccess = () => {
+    if (viewMode === "all") {
+      dispatch(fetchBooks({ page, limit }));
+    } else {
+      dispatch(fetchBooksAddedToday());
+    }
+    dispatch(fetchStatCards());
   };
   return (
     <div className="p-6  min-h-screen" style={{ fontFamily: FONT.f1 }}>
@@ -656,6 +675,30 @@ const Books = () => {
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
             />
           </div>
+
+          <div>
+            <label className="text-sm font-bold">Damaged Copies</label>
+            <input
+              type="number"
+              min="0"
+              value={formData.damagedQuantity}
+              onChange={(e) => handleChange("damagedQuantity", e.target.value)}
+              placeholder="0"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-bold">Lost Copies</label>
+            <input
+              type="number"
+              min="0"
+              value={formData.lostQuantity}
+              onChange={(e) => handleChange("lostQuantity", e.target.value)}
+              placeholder="0"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+            />
+          </div>
         </div>
         <div>
           <label className="text-sm font-bold">Condition</label>
@@ -684,10 +727,16 @@ const Books = () => {
           <button
             onClick={() => handleSubmit()}
             disabled={isSubmitting}
-            className="flex-1 text-white py-2 rounded disabled:opacity-50"
+            className="flex-1 text-white py-2 rounded disabled:opacity-50 font-semibold"
             style={{ background: COLORS.books.b5 }}
           >
-            {isSubmitting ? "Saving..." : "Add Book to Library"}
+            {isSubmitting ? "Saving..." : "+ Add Book to Library"}
+          </button>
+          <button
+            onClick={() => setShowIssueBook(true)}
+            className="flex-1 bg-black text-white py-2 rounded hover:bg-gray-800 transition-all font-semibold"
+          >
+            + Issue Book
           </button>
         </div>
       </div>
@@ -783,6 +832,16 @@ const Books = () => {
                       <span className="border border-blue-200 px-2 py-1 rounded-full">
                         {book.category}
                       </span>
+                      {book.damagedQuantity > 0 && (
+                        <span className="border border-orange-200 bg-orange-50 text-orange-600 px-2 py-1 rounded-full font-medium">
+                          {book.damagedQuantity} Damaged
+                        </span>
+                      )}
+                      {book.lostQuantity > 0 && (
+                        <span className="border border-red-200 bg-red-50 text-red-600 px-2 py-1 rounded-full font-medium">
+                          {book.lostQuantity} Lost
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -811,6 +870,26 @@ const Books = () => {
                       className="w-5 h-5 sm:w-6 sm:h-6"
                     />
                   </div>
+                  {book.status === "issued" && (
+                    <button
+                      title="Return Book"
+                      onClick={() => {
+                        setSelectedBook(book);
+                        setReturnModalOpen(true);
+                      }}
+                      className="bg-purple-100 hover:bg-purple-200 p-1.5 rounded-lg transition-colors border border-purple-200"
+                    >
+                      <img 
+                        src="src/assets/book/return.png" 
+                        alt="Return" 
+                        className="w-5 h-5"
+                        onError={(e) => {
+                          // Fallback if image doesn't exist
+                          (e.target as HTMLImageElement).src = "src/assets/book/Icon (1).png";
+                        }}
+                      />
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
@@ -837,6 +916,16 @@ const Books = () => {
           onClose={() => setBookavailabledetail(false)}
           book={selectedBook}
         />
+      )}
+      {returnModalOpen && selectedBook && (
+        <ReturnBookModal
+          onClose={() => setReturnModalOpen(false)}
+          book={selectedBook}
+          onSuccess={handleReturnSuccess}
+        />
+      )}
+      {showIssueBook && (
+        <IssueBook onClose={() => setShowIssueBook(false)} />
       )}
     </div>
   );
