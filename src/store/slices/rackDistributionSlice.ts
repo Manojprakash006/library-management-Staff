@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { fetchRackDistribution } from '../features/rackDistribution/rackDistributionThunks';
-import type { RackDistribution } from './rackDistributionService';
+import type { RackDistribution } from '../features/rackDistribution/rackDistributionService';
 
 interface RackDistributionState {
   rackDistribution: RackDistribution[];

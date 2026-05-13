@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef} from "react";
+import { useState, useEffect, useRef} from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { COLORS, FONT } from "../../constant/Constant";
 import Rackbook from "../../Components/dashbord/Rackbook";
@@ -7,7 +7,7 @@ import {
   fetchRackByNumber,
 } from "../../store/features/racks/racksThunks";
 import type { RootState, AppDispatch } from "../../store/store";
-import type { Rack } from "../../store/features/racks/racksService";
+import type { Rack as RackType } from "../../store/features/racks/racksService";
 
 const Rack: React.FC = () => {
   const [searchRack, setSearchRack] = useState("");
@@ -83,7 +83,7 @@ const Rack: React.FC = () => {
         )}
 
         {!isLoading &&
-          filteredRacks.map((rack: Rack) => {
+          filteredRacks.map((rack: RackType) => {
             const percentage =
               rack.capacity > 0 ? (rack.totalBooks / rack.capacity) * 100 : 0;
 

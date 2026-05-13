@@ -1,4 +1,3 @@
-import React from "react";
 import { NavLink } from "react-router-dom";
 import { LayoutDashboard, BookOpen, Library, LayoutGrid, Activity, BarChart3, User } from "lucide-react";
 import { FONT, COLORS } from "../../constant/Constant";

@@ -1,9 +1,8 @@
-import React, { useEffect, useRef, useMemo } from "react";
+import { useEffect, useRef, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FONT, COLORS } from "../../constant/Constant";
 import { fetchMyProfile } from "../../store/features/myProfile/myProfileThunks";
 import { type RootState, type AppDispatch } from "../../store/store";
-import camera from "../../assets/profile/Label.png"
 
 const Profile: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();

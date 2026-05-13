@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { COLORS ,FONT } from '../../constant/Constant'
 import BookDetails from '../../Components/dashbord/Bookdetail';
@@ -11,7 +11,7 @@ import { setPagination } from '../../store/slices/booksSlice'
 import type { RootState, AppDispatch } from '../../store/store'
 import type { Book } from '../../store/features/books/booksService'
 import { fetchRacks } from '../../store/features/racks/racksThunks';
-import { X, Search, ChevronDown } from 'lucide-react';
+import { X, ChevronDown } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Pagination from '../../Components/shared/Pagination';
 
@@ -174,6 +174,7 @@ const Books = () => {
       toast.success("Book added successfully!");
 
       setFormData({
+        bookId: "",
         isbn: "",
         title: "",
         author: "",

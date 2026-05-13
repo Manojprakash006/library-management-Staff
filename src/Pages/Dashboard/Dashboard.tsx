@@ -23,7 +23,6 @@ const Dashboard: React.FC = () => {
     issuedBooks,
     todayBookAdded,
     booksAddedToday,
-    recentActivities,
     isLoading
   } = useSelector((state: RootState) => state.dashboard);
 
