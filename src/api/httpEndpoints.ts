@@ -49,6 +49,17 @@ export const API_END_POINTS = {
     return: "/library/issues/issues/:id/return",
     delete: "/library/issues/issues/:id",
   },
+  
+  bookRequests: {
+    getAll: "/library/requests/requests",
+    getById: "/library/requests/requests/:id",
+    getPending: "/library/requests/requests/count/pending",
+    create: "/library/requests/requests",
+    update: "/library/requests/requests/:id",
+    delete: "/library/requests/requests/:id",
+    approve: "/library/requests/requests/:id/approve",
+    reject: "/library/requests/requests/:id/reject",
+  },
 
   racks: {
     getAll: "/library/books/racks",

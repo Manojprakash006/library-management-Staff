@@ -12,6 +12,7 @@ const navItems = [
   { name: "Reading", path: "/reading", icon: Library },
   { name: "Racks", path: "/racks", icon: LayoutGrid },
   { name: "Activity", path: "/activity", icon: Activity },
+  { name: "Requests", path: "/requests", icon: ClipboardList },
   { name: "Leaves", path: "/leaves", icon: Calendar },
   { name: "Analytics", path: "/analytics", icon: BarChart3 },
   { name: "Profile", path: "/profile", icon: User },

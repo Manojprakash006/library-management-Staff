@@ -15,6 +15,7 @@ import notificationsReducer from './slices/notificationsSlice';
 import libraryInfoReducer from './slices/libraryInfoSlice';
 import issueBooksReducer from './slices/issueBooksSlice';
 import membersReducer from './slices/membersSlice';
+import requestsReducer from './slices/requestsSlice';
 
 export const store = configureStore({
   reducer: {
@@ -34,6 +35,7 @@ export const store = configureStore({
     libraryInfo: libraryInfoReducer,
     issueBooks: issueBooksReducer,
     members: membersReducer,
+    requests: requestsReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
