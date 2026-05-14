@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import { fetchBooks, fetchBooksAddedToday, fetchCategories } from '../features/books/booksThunks';
+import { fetchBooks, fetchBooksAddedToday, fetchCategories, fetchBookCopies } from '../features/books/booksThunks';
 import { type Book } from '../features/books/booksService';
 
 interface BooksState {
@@ -11,6 +11,7 @@ interface BooksState {
   limit: number;
   totalPages: number;
   categories: string[];
+  selectedBookCopies: any[];
 }
 
 const initialState: BooksState = {
@@ -22,6 +23,7 @@ const initialState: BooksState = {
   limit: 10,
   totalPages: 0,
   categories: [],
+  selectedBookCopies: [],
 };
 
 const booksSlice = createSlice({
@@ -71,6 +73,9 @@ const booksSlice = createSlice({
       // fetchCategories
       .addCase(fetchCategories.fulfilled, (state, action) => {
         state.categories = action.payload || [];
+      })
+      .addCase(fetchBookCopies.fulfilled, (state, action) => {
+        state.selectedBookCopies = action.payload || [];
       });
   },
 });

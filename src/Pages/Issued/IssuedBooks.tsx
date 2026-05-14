@@ -165,7 +165,7 @@ const IssuedBooks: React.FC = () => {
                 <th className="py-4 px-6">Due Date</th>
                 <th className="py-4 px-6">Type</th>
                 <th className="py-4 px-6">Overdue Fine</th>
-                <th className="py-4 px-6">Condition Fine</th>
+                {activeTab !== 'Active' && <th className="py-4 px-6">Condition Fine</th>}
                 {activeTab !== 'Active' && <th className="py-4 px-6">Returned On</th>}
                 {activeTab !== 'Active' && <th className="py-4 px-6">Condition</th>}
                 <th className="py-4 px-6">Status</th>
@@ -194,9 +194,11 @@ const IssuedBooks: React.FC = () => {
                     <td className="py-4 px-6">
                       {(issue.overdueFine || 0) > 0 ? <span className="font-bold text-red-600">₹{issue.overdueFine}</span> : <span className="text-gray-300">-</span>}
                     </td>
-                    <td className="py-4 px-6">
-                      {(issue.conditionFine || 0) > 0 ? <span className="font-bold text-orange-600">₹{issue.conditionFine}</span> : <span className="text-gray-300">-</span>}
-                    </td>
+                    {activeTab !== 'Active' && (
+                      <td className="py-4 px-6">
+                        {(issue.conditionFine || 0) > 0 ? <span className="font-bold text-orange-600">₹{issue.conditionFine}</span> : <span className="text-gray-300">-</span>}
+                      </td>
+                    )}
                     {activeTab !== 'Active' && <td className="py-4 px-6 text-gray-500 font-medium">{formatDate(issue.returnDate)}</td>}
                     {activeTab !== 'Active' && (
                       <td className="py-4 px-6">

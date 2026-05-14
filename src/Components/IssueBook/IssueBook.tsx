@@ -4,7 +4,7 @@ import { FONT } from "../../constant/Constant";
 import type { AppDispatch, RootState } from "../../store/store";
 import { fetchStatCards, issueBook } from "../../store/features/dashboard/dashboardThunks";
 import { fetchMembers } from "../../store/features/members/membersThunks";
-import { fetchBooks } from "../../store/features/books/booksThunks";
+import { fetchBooks, fetchBookCopies } from "../../store/features/books/booksThunks";
 import { fetchAllIssues } from "../../store/features/issueBooks/issueBooksThunks";
 import toast from "react-hot-toast";
 
@@ -79,14 +79,24 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
 
     const book = booksList.find((b: any) => b._id === bookId);
     if (book) {
-      if (book.damagedQuantity > 0) {
-        toast.error(`Warning: One or more copies of "${book.title}" are damaged. Please advise the member to handle it safely.`, { duration: 5000 });
-      }
       if (book.bookType === "Reference Book" && issueType === "home") {
         toast.error("Reference books can only be read inside library");
         return;
       }
-      setSelectedBooks([...selectedBooks, book]);
+      
+      dispatch(fetchBookCopies(book._id)).then((action: any) => {
+        const payload = action.payload;
+        const copies = Array.isArray(payload) ? payload : (payload?.data || payload || []);
+        
+        const availableCopy = Array.isArray(copies) ? copies.find((c: any) => c.status === "available") : null;
+        
+        setSelectedBooks([...selectedBooks, { 
+          ...book, 
+          copies: Array.isArray(copies) ? copies : [],
+          selectedCopy: availableCopy ? availableCopy.copyNumber : null 
+        }]);
+      });
+      
       setSearchBook("");
     }
   };
@@ -106,9 +116,15 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
     }
 
     try {
-      for (const book of selectedBooks) {
+      for (const item of selectedBooks) {
+        if (!item.selectedCopy) {
+          toast.error(`Please select an available copy for ${item.title}`);
+          return;
+        }
+
         const payload: any = {
-          bookId: book._id,
+          bookId: item._id,
+          copyNumber: item.selectedCopy,
           memberId: selectedMemberId,
           issueType: issueType === "home" ? "Taking Home" : "Reading Inside Library",
         };
@@ -215,11 +231,16 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
                     onChange={(e) => setSearchBook(e.target.value)}
                   >
                     <option value="">Select a book</option>
-                    {booksList.map((book: any) => (
-                      <option key={book._id} value={book._id} disabled={book.quantity <= 0}>
-                        {book.title} — {book.quantity} available {book.damagedQuantity > 0 ? `(${book.damagedQuantity} damaged)` : ''}
-                      </option>
-                    ))}
+                    {booksList.map((book: any) => {
+                      const availableCount = book.available !== undefined ? book.available : 0;
+                      const damagedCount = book.damagedQuantity || 0;
+                      const isAvailable = availableCount > 0;
+                      return (
+                        <option key={book._id} value={book._id} disabled={!isAvailable}>
+                          {book.title} — {isAvailable ? `In Stock (${availableCount})` : `Out of Stock`} {damagedCount > 0 ? `(${damagedCount} Damaged)` : ''}
+                        </option>
+                      );
+                    })}
                   </select>
                   <button
                     onClick={() => handleAddBook(searchBook)}
@@ -232,13 +253,34 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
               </div>
 
               <div className="space-y-3">
-                {selectedBooks.map((book) => (
-                  <div key={book._id} className="flex items-center justify-between bg-white border border-gray-100 p-3 rounded-xl shadow-sm">
-                    <div className="flex flex-col">
-                      <p className="font-bold text-sm text-gray-900">{book.title}</p>
-                      <p className="text-[10px] text-gray-400 uppercase">{book.author}</p>
+                {selectedBooks.map((item) => (
+                  <div key={item._id} className="flex flex-col bg-white border border-gray-100 p-3 rounded-xl shadow-sm">
+                    <div className="flex items-center justify-between">
+                      <div className="flex flex-col">
+                        <p className="font-bold text-sm text-gray-900">{item.title}</p>
+                        <p className="text-[10px] text-gray-400 uppercase">{item.author}</p>
+                      </div>
+                      <button onClick={() => handleRemoveBook(item._id)} className="text-gray-300 hover:text-red-500 transition-colors">✕</button>
                     </div>
-                    <button onClick={() => handleRemoveBook(book._id)} className="text-gray-300 hover:text-red-500 transition-colors">✕</button>
+                    <div className="mt-2 pt-2 border-t border-gray-50">
+                      <select
+                        className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-1.5 text-xs"
+                        value={item.selectedCopy || ""}
+                        onChange={(e) => {
+                          const updated = [...selectedBooks];
+                          const idx = updated.findIndex(b => b._id === item._id);
+                          updated[idx] = { ...updated[idx], selectedCopy: e.target.value };
+                          setSelectedBooks(updated);
+                        }}
+                      >
+                        <option value="">Choose a copy</option>
+                        {(item.copies || []).map((copy: any) => (
+                          <option key={copy.copyNumber} value={copy.copyNumber} disabled={copy.status !== 'available'}>
+                            {copy.copyNumber} — {copy.status === 'available' ? `Available (${copy.condition || 'Good'})` : `Occupied (${copy.status})`}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
                 ))}
                 {selectedBooks.length === 0 && (

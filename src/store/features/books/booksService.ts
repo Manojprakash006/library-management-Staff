@@ -23,6 +23,7 @@ export interface Book {
   quantity?: number;
   damagedQuantity?: number;
   lostQuantity?: number;
+  available?: number;
   coverUrl?: string;
   createdAt?: string;
   updatedAt?: string;
@@ -43,10 +44,16 @@ const fetchCategories = async (): Promise<string[]> => {
   return response.data?.data || [];
 };
 
+const fetchBookCopies = async (id: string) => {
+  const response = await httpClient.get(API_END_POINTS.books.getCopies.replace(':id', id));
+  return response.data?.data || response.data;
+};
+
 const booksService = {
   fetchBooks,
   fetchBooksAddedToday,
   fetchCategories,
+  fetchBookCopies,
 };
 
 export default booksService;

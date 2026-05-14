@@ -30,6 +30,7 @@ export const API_END_POINTS = {
     delete: "/library/books/books/:id",
     getReviews: "/library/books/books/reviews/:bookId",
     categories: "/library/books/books/categories/all",
+    getCopies: "/library/books/books/:id/copies",
   },
 
   members: {
