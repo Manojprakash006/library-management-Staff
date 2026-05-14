@@ -168,6 +168,7 @@ const IssuedBooks: React.FC = () => {
                 {activeTab !== 'Active' && <th className="py-4 px-6">Condition Fine</th>}
                 {activeTab !== 'Active' && <th className="py-4 px-6">Returned On</th>}
                 {activeTab !== 'Active' && <th className="py-4 px-6">Condition</th>}
+                {(activeTab === 'Damaged' || activeTab === 'Lost') && <th className="py-4 px-6">Reason / Remarks</th>}
                 <th className="py-4 px-6">Status</th>
                 {activeTab === 'Active' && <th className="py-4 px-6 text-center">Action</th>}
               </tr>
@@ -195,21 +196,36 @@ const IssuedBooks: React.FC = () => {
                       {(issue.overdueFine || 0) > 0 ? <span className="font-bold text-red-600">₹{issue.overdueFine}</span> : <span className="text-gray-300">-</span>}
                     </td>
                     {activeTab !== 'Active' && (
-                      <td className="py-4 px-6">
-                        {(issue.conditionFine || 0) > 0 ? <span className="font-bold text-orange-600">₹{issue.conditionFine}</span> : <span className="text-gray-300">-</span>}
-                      </td>
-                    )}
-                    {activeTab !== 'Active' && <td className="py-4 px-6 text-gray-500 font-medium">{formatDate(issue.returnDate)}</td>}
-                    {activeTab !== 'Active' && (
-                      <td className="py-4 px-6">
-                        <span className={`text-[10px] font-bold uppercase px-2 py-1 rounded-md ${
-                          issue.condition === 'Lost' ? 'bg-red-100 text-red-600' :
-                          issue.condition === 'Damaged' ? 'bg-orange-100 text-orange-600' :
-                          'bg-green-100 text-green-600'
-                        }`}>
-                          {issue.condition || 'Good'}
-                        </span>
-                      </td>
+                      <>
+                        <td className="py-4 px-6">
+                          {(issue.conditionFine || 0) > 0 ? (
+                            <span className="font-bold text-orange-600">₹{issue.conditionFine}</span>
+                          ) : (
+                            <span className="text-gray-300">-</span>
+                          )}
+                        </td>
+                        <td className="py-4 px-6 text-gray-500 font-medium">{formatDate(issue.returnDate)}</td>
+                        <td className="py-4 px-6">
+                          <span className={`text-[10px] font-bold uppercase px-2 py-1 rounded-md border ${
+                            issue.condition === 'Lost' ? 'bg-red-100 text-red-600 border-red-200' :
+                            issue.condition === 'Damaged' ? 'bg-orange-100 text-orange-600 border-orange-200' :
+                            'bg-green-100 text-green-700 border-green-200'
+                          }`}>
+                            {issue.condition || 'Good'}
+                          </span>
+                        </td>
+                        {(activeTab === 'Damaged' || activeTab === 'Lost') && (
+                          <td className="py-4 px-6 max-w-[200px]">
+                            {issue.remarks ? (
+                              <div className="text-[11px] text-gray-600 bg-gray-50 p-2 rounded-lg border border-gray-100 break-words line-clamp-2" title={issue.remarks}>
+                                {issue.remarks}
+                              </div>
+                            ) : (
+                              <span className="text-gray-300 italic text-[11px]">No reason</span>
+                            )}
+                          </td>
+                        )}
+                      </>
                     )}
                     <td className="py-4 px-6">
                       <span className={`px-3 py-1 text-[10px] font-bold uppercase rounded-full ${status.color}`}>
@@ -228,7 +244,7 @@ const IssuedBooks: React.FC = () => {
               })}
               {issues.length === 0 && !issuesLoading && (
                 <tr>
-                  <td colSpan={10} className="py-20 text-center">
+                  <td colSpan={11} className="py-20 text-center">
                     <div className="flex flex-col items-center opacity-30">
                       <BookOpen className="h-12 w-12 mb-3" />
                       <p className="text-sm font-bold uppercase tracking-widest">No issue records found</p>
