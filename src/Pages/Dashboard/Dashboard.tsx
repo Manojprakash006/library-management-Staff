@@ -7,8 +7,14 @@ import { fetchStatCards, fetchRecentActivities, fetchBooksAddedTodayList } from 
 import { fetchRackDistribution } from "../../store/features/rackDistribution/rackDistributionThunks";
 import { fetchRackByNumber } from "../../store/features/racks/racksThunks";
 import { fetchMyActivityLogs } from "../../store/features/activityLogs/activityLogsThunks";
-import type { RootState, AppDispatch } from "../../store/store";
+import { store } from "../../store/store";
+
+type RootState = ReturnType<typeof store.getState>;
+type AppDispatch = typeof store.dispatch;
 import rackIcon from "../../assets/dashbordicon/RackIcon.png";
+import { fetchMyProfile } from "../../store/features/myProfile/myProfileThunks";
+import httpClient from "../../api/httpClient";
+import toast from "react-hot-toast";
 
 const Dashboard: React.FC = () => {
   const [openBookDetails, setOpenBookDetails] = useState(false);
@@ -17,6 +23,8 @@ const Dashboard: React.FC = () => {
   const [selectedBook, setSelectedBook] = useState<any>(null);
 
   const dispatch = useDispatch<AppDispatch>();
+  const { user } = useSelector((state: RootState) => state.auth);
+  const { profile } = useSelector((state: RootState) => state.myProfile);
   const {
     totalBooks,
     availableBooks,
@@ -39,6 +47,41 @@ const Dashboard: React.FC = () => {
   } = useSelector((state: RootState) => state.activityLogs);
 
   const hasFetchedRef = useRef(false);
+  const [attendanceStatus, setAttendanceStatus] = useState<'checked-in' | 'checked-out' | 'on-break' | 'none'>('none');
+  const [attendanceLoading, setAttendanceLoading] = useState(false);
+  const [todayRecord, setTodayRecord] = useState<any>(null);
+
+  const fetchMyAttendance = async () => {
+    const staffId = profile?._id || user?.id || user?._id;
+    if (!staffId) return;
+    try {
+      const response = await httpClient.get(`/library/members/attendance/staff/${staffId}`);
+      const data = response.data;
+      const today = new Date().toISOString().split('T')[0];
+      const record = Array.isArray(data) ? data.find((r: any) => r.date === today) : null;
+      
+      setTodayRecord(record);
+      if (record) {
+        if (record.checkOutTime) {
+          setAttendanceStatus('checked-out');
+        } else if (record.breakStartTime && !record.breakEndTime) {
+          setAttendanceStatus('on-break');
+        } else {
+          setAttendanceStatus('checked-in');
+        }
+      } else {
+        setAttendanceStatus('none');
+      }
+    } catch (error) {
+      console.error("Failed to fetch attendance:", error);
+    }
+  };
+
+  useEffect(() => {
+    if (user || profile) {
+      fetchMyAttendance();
+    }
+  }, [user, profile]);
 
   useEffect(() => {
     if (!hasFetchedRef.current) {
@@ -47,6 +90,7 @@ const Dashboard: React.FC = () => {
       dispatch(fetchRecentActivities());
       dispatch(fetchRackDistribution());
       dispatch(fetchMyActivityLogs());
+      dispatch(fetchMyProfile());
       hasFetchedRef.current = true;
     }
   }, [dispatch]);
@@ -68,9 +112,116 @@ const Dashboard: React.FC = () => {
     myRecentActivities.slice(0, 4),
     [myRecentActivities]);
 
+  const handleAttendanceAction = async (action: 'check-in' | 'check-out' | 'break-start' | 'break-end', type?: string) => {
+    const staffId = profile?._id || user?.id || user?._id;
+    if (!staffId) {
+      toast.error("User information missing");
+      return;
+    }
+    setAttendanceLoading(true);
+    try {
+      const payload = type ? { type } : {};
+      const response = await httpClient.post(`/library/members/attendance/${action}/${staffId}`, payload);
+      
+      if (response.status === 200 || response.status === 201) {
+        const actionLabels: any = {
+          'check-in': 'checked in',
+          'check-out': 'checked out',
+          'break-start': `started ${type || 'break'}`,
+          'break-end': 'returned from break'
+        };
+        toast.success(`Successfully ${actionLabels[action]}`);
+        fetchMyAttendance();
+      } else {
+        toast.error(`Failed to ${action}`);
+      }
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || "Network error");
+    } finally {
+      setAttendanceLoading(false);
+    }
+  };
+
   return (
 
     <div className="p-6 bg-gray-100 min-h-screen" style={{ fontFamily: FONT.f1 }}>
+      
+      {/* Attendance Control Card */}
+      <div className="mb-6 bg-white p-6 rounded-2xl border border-purple-100 shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
+        <div className="flex items-center gap-4">
+          <div className="h-12 w-12 rounded-xl bg-purple-50 flex items-center justify-center">
+            <img src="src/assets/activity/Container (1).png" className="w-8 h-8" />
+          </div>
+          <div>
+            <h2 className="text-lg font-bold text-gray-800">Good Day, {profile?.fullName || user?.fullName || 'Staff'}!</h2>
+            <p className="text-sm text-gray-500">
+              {attendanceStatus === 'checked-in' ? 'You are currently working.' : 
+               attendanceStatus === 'on-break' ? 'You are currently on break.' :
+               attendanceStatus === 'checked-out' ? 'You have finished your shift today.' : 
+               'Please clock in to start your work.'}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex gap-3">
+          {attendanceStatus === 'none' && (
+            <button
+              onClick={() => handleAttendanceAction('check-in')}
+              disabled={attendanceLoading}
+              className="px-8 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-purple-200 disabled:opacity-50"
+            >
+              {attendanceLoading ? '...' : 'Clock In'}
+            </button>
+          )}
+
+          {attendanceStatus === 'checked-in' && (
+            <>
+              {(typeof profile?.shift === 'object' && profile.shift.teaBreakDuration > 0) && (
+                <button
+                  onClick={() => handleAttendanceAction('break-start', 'Tea')}
+                  disabled={attendanceLoading}
+                  className="px-5 py-2.5 bg-orange-100 text-orange-700 hover:bg-orange-200 rounded-xl text-xs font-bold border border-orange-200 disabled:opacity-50 transition-all active:scale-95"
+                >
+                  Tea Break
+                </button>
+              )}
+              {(typeof profile?.shift === 'object' && profile.shift.lunchDuration > 0) && (
+                <button
+                  onClick={() => handleAttendanceAction('break-start', 'Lunch')}
+                  disabled={attendanceLoading}
+                  className="px-5 py-2.5 bg-blue-100 text-blue-700 hover:bg-blue-200 rounded-xl text-xs font-bold border border-blue-200 disabled:opacity-50 transition-all active:scale-95"
+                >
+                  Lunch Break
+                </button>
+              )}
+              <button
+                onClick={() => handleAttendanceAction('check-out')}
+                disabled={attendanceLoading}
+                className="px-6 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-red-200 disabled:opacity-50"
+              >
+                Clock Out
+              </button>
+            </>
+          )}
+
+          {attendanceStatus === 'on-break' && (
+            <button
+              onClick={() => handleAttendanceAction('break-end')}
+              disabled={attendanceLoading}
+              className="px-8 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-green-200 disabled:opacity-50"
+            >
+              Break In (Resume)
+            </button>
+          )}
+
+          {attendanceStatus === 'checked-out' && (
+            <div className="bg-green-50 text-green-700 px-6 py-2.5 rounded-xl text-sm font-bold border border-green-100 flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-green-500 animate-pulse"></span>
+              Shift Completed
+            </div>
+          )}
+        </div>
+      </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 

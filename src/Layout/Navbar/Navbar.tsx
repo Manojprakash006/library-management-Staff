@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, BookOpen, Library, LayoutGrid, Activity, BarChart3, User, PlusCircle, Users, ClipboardList } from "lucide-react";
+import { LayoutDashboard, BookOpen, Library, LayoutGrid, Activity, BarChart3, User, PlusCircle, Users, ClipboardList, Calendar } from "lucide-react";
 import { FONT, COLORS } from "../../constant/Constant";
 import IssueBook from "../../Components/IssueBook/IssueBook";
 import { useState } from "react";
@@ -12,6 +12,7 @@ const navItems = [
   { name: "Reading", path: "/reading", icon: Library },
   { name: "Racks", path: "/racks", icon: LayoutGrid },
   { name: "Activity", path: "/activity", icon: Activity },
+  { name: "Leaves", path: "/leaves", icon: Calendar },
   { name: "Analytics", path: "/analytics", icon: BarChart3 },
   { name: "Profile", path: "/profile", icon: User },
 ];
