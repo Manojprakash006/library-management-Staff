@@ -13,6 +13,7 @@ import ReturnBook from "../../Components/ReturnBook/ReturnBook";
 import { CheckCircle, Search, Filter, BookOpen } from "lucide-react";
 import { socketService } from "../../api/socketService";
 import { COLORS, FONT } from "../../constant/Constant";
+import { usePermissions } from "../../hooks/usePermissions";
 
 const IssuedBooks: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -21,6 +22,7 @@ const IssuedBooks: React.FC = () => {
   const { members } = useSelector((state: RootState) => state.members);
   const [issueModal, setIssueModal] = useState(false);
   const [returnModal, setReturnModal] = useState(false);
+  const { checkPermission } = usePermissions();
   const [activeTab, setActiveTab] = useState<'Active' | 'Returned' | 'Damaged' | 'Lost'>('Active');
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -130,14 +132,22 @@ const IssuedBooks: React.FC = () => {
         </div>
 
         <div className="flex gap-3 w-full sm:w-auto">
-          <button className="flex-1 sm:flex-none bg-green-600 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-xl shadow-green-100 hover:bg-green-700 transition-all active:scale-95"
-            onClick={() => setReturnModal(true)}>
-            + Return Book
-          </button>
-          <button className="flex-1 sm:flex-none bg-[#0A0A0A] text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-xl shadow-gray-100 hover:bg-gray-800 transition-all active:scale-95"
-            onClick={() => setIssueModal(true)}>
-            + Issue Book
-          </button>
+          {checkPermission('CAN_MANAGE_ISSUES') ? (
+            <>
+              <button className="flex-1 sm:flex-none bg-green-600 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-xl shadow-green-100 hover:bg-green-700 transition-all active:scale-95"
+                onClick={() => setReturnModal(true)}>
+                + Return Book
+              </button>
+              <button className="flex-1 sm:flex-none bg-[#0A0A0A] text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-xl shadow-gray-100 hover:bg-gray-800 transition-all active:scale-95"
+                onClick={() => setIssueModal(true)}>
+                + Issue Book
+              </button>
+            </>
+          ) : (
+            <div className="flex-1 sm:flex-none bg-gray-100 text-gray-400 px-6 py-2.5 rounded-xl text-xs font-bold border border-gray-200 flex items-center justify-center">
+              Action Restricted (Circulation Only)
+            </div>
+          )}
         </div>
       </div>
 

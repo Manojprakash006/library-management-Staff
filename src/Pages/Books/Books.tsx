@@ -16,9 +16,11 @@ import toast from 'react-hot-toast';
 import Pagination from '../../Components/shared/Pagination';
 import ReturnBookModal from '../../Components/book/ReturnBookModal';
 import IssueBook from '../../Components/IssueBook/IssueBook';
+import { usePermissions } from '../../hooks/usePermissions';
 
 const Books = () => {
   const dispatch = useDispatch<AppDispatch>()
+  const { checkPermission } = usePermissions();
   const { books, isLoading, page, limit, total, totalPages, categories } = useSelector((state: RootState) => state.books)
   const { racks } = useSelector((state: RootState) => state.racks);
 
@@ -724,20 +726,33 @@ const Books = () => {
           />
         </div>
         <div className="mt-4 flex gap-3">
-          <button
-            onClick={() => handleSubmit()}
-            disabled={isSubmitting}
-            className="flex-1 text-white py-2 rounded disabled:opacity-50 font-semibold"
-            style={{ background: COLORS.books.b5 }}
-          >
-            {isSubmitting ? "Saving..." : "+ Add Book to Library"}
-          </button>
-          <button
-            onClick={() => setShowIssueBook(true)}
-            className="flex-1 bg-black text-white py-2 rounded hover:bg-gray-800 transition-all font-semibold"
-          >
-            + Issue Book
-          </button>
+          {checkPermission('CAN_MANAGE_BOOKS') ? (
+            <button
+              onClick={() => handleSubmit()}
+              disabled={isSubmitting}
+              className="flex-1 text-white py-2 rounded disabled:opacity-50 font-semibold"
+              style={{ background: COLORS.books.b5 }}
+            >
+              {isSubmitting ? "Saving..." : "+ Add Book to Library"}
+            </button>
+          ) : (
+            <div className="flex-1 bg-gray-100 text-gray-400 py-2 rounded font-semibold text-center cursor-not-allowed">
+              Add Book (Cataloguer Only)
+            </div>
+          )}
+
+          {checkPermission('CAN_MANAGE_ISSUES') ? (
+            <button
+              onClick={() => setShowIssueBook(true)}
+              className="flex-1 bg-black text-white py-2 rounded hover:bg-gray-800 transition-all font-semibold"
+            >
+              + Issue Book
+            </button>
+          ) : (
+            <div className="flex-1 bg-gray-100 text-gray-400 py-2 rounded font-semibold text-center cursor-not-allowed">
+              Issue Book (Circulation Only)
+            </div>
+          )}
         </div>
       </div>
       <div className="m-3">

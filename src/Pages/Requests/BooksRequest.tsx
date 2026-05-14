@@ -12,9 +12,11 @@ import { fetchMembers } from "../../store/features/members/membersThunks";
 import IssueBook from "../../Components/IssueBook/IssueBook";
 import Pagination from "../../Components/shared/Pagination";
 import { socketService } from "../../api/socketService";
+import { usePermissions } from "../../hooks/usePermissions";
 
 const BooksRequest = () => {
   const dispatch = useDispatch<AppDispatch>();
+  const { checkPermission } = usePermissions();
   const { requests, pendingCount, isLoading, error, total, page, limit, totalPages } = useSelector((state: RootState) => state.requests);
   const { books, isLoading: isLoadingBooks } = useSelector((state: RootState) => state.books);
   const { members, isLoading: isLoadingMembers } = useSelector((state: RootState) => state.members);
@@ -243,12 +245,18 @@ const BooksRequest = () => {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-            <button
-              className="w-full sm:w-auto rounded-lg bg-black px-4 py-2 text-sm text-white whitespace-nowrap"
-              onClick={() => setShowIssueBook(true)}
-            >
-              + Issue Book
-            </button>
+            {checkPermission('CAN_MANAGE_ISSUES') ? (
+              <button
+                className="w-full sm:w-auto rounded-lg bg-black px-4 py-2 text-sm text-white whitespace-nowrap"
+                onClick={() => setShowIssueBook(true)}
+              >
+                + Issue Book
+              </button>
+            ) : (
+              <div className="w-full sm:w-auto px-4 py-2 bg-gray-100 text-gray-400 rounded-lg text-sm font-bold text-center cursor-not-allowed">
+                Issue (Restricted)
+              </div>
+            )}
           </div>
         </div>
 
@@ -371,21 +379,27 @@ const BooksRequest = () => {
                             <Eye className="h-4 w-4" />
                           </button>
 
-                          <button
-                            className="rounded-lg bg-green-500 p-2 hover:bg-green-600 text-white transition-colors shadow-sm"
-                            onClick={() => handleOpenApprove(item._id)}
-                            title="Approve request"
-                          >
-                            <Check className="h-4 w-4" />
-                          </button>
+                          {checkPermission('CAN_APPROVE_REQUESTS') ? (
+                            <>
+                              <button
+                                className="rounded-lg bg-green-500 p-2 hover:bg-green-600 text-white transition-colors shadow-sm"
+                                onClick={() => handleOpenApprove(item._id)}
+                                title="Approve request"
+                              >
+                                <Check className="h-4 w-4" />
+                              </button>
 
-                          <button
-                            className="rounded-lg bg-red-500 p-2 hover:bg-red-600 text-white transition-colors shadow-sm"
-                            onClick={() => handleOpenReject(item._id)}
-                            title="Reject request"
-                          >
-                            <X className="h-4 w-4" />
-                          </button>
+                              <button
+                                className="rounded-lg bg-red-500 p-2 hover:bg-red-600 text-white transition-colors shadow-sm"
+                                onClick={() => handleOpenReject(item._id)}
+                                title="Reject request"
+                              >
+                                <X className="h-4 w-4" />
+                              </button>
+                            </>
+                          ) : (
+                            <span className="text-[10px] text-gray-400 font-bold italic">No Approval Access</span>
+                          )}
                         </>
                       )}
 

@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import { fetchTodaysVisitors, checkInMember, checkOutMember } from '../features/libraryVisits/libraryVisitsThunks';
+import { fetchTodaysVisitors, checkInMember, checkOutMember, fetchVisitsByDate } from '../features/libraryVisits/libraryVisitsThunks';
 import { type LibraryVisit } from '../features/libraryVisits/libraryVisitsService';
 
 interface LibraryVisitsState {
@@ -32,6 +32,19 @@ const libraryVisitsSlice = createSlice({
       .addCase(fetchTodaysVisitors.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string || 'Failed to fetch today\'s visitors';
+      })
+      // fetchVisitsByDate
+      .addCase(fetchVisitsByDate.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchVisitsByDate.fulfilled, (state, action: PayloadAction<LibraryVisit[]>) => {
+        state.isLoading = false;
+        state.visits = action.payload;
+      })
+      .addCase(fetchVisitsByDate.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string || 'Failed to fetch visitors for selected date';
       })
       // checkInMember
       .addCase(checkInMember.pending, (state) => {

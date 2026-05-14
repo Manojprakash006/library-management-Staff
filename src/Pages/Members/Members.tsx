@@ -13,9 +13,11 @@ import IssueBook from "../../Components/IssueBook/IssueBook";
 import Pagination from "../../Components/shared/Pagination";
 import { socketService } from "../../api/socketService";
 import { COLORS, FONT } from "../../constant/Constant";
+import { usePermissions } from "../../hooks/usePermissions";
 
 const Members = () => {
   const dispatch = useDispatch<AppDispatch>();
+  const { checkPermission } = usePermissions();
   const { members, isLoading, total, page, limit, totalPages } = useSelector((state: RootState) => state.members);
 
   const [search, setSearch] = useState("");
@@ -73,19 +75,32 @@ const Members = () => {
         </div>
         
         <div className="flex gap-3 w-full sm:w-auto">
-          <button
-            className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-[#4F39F6] text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-xl shadow-indigo-100 hover:bg-indigo-700 transition-all active:scale-95"
-            onClick={() => setShowAddMember(true)}
-          >
-            <UserPlus className="h-4 w-4" />
-            Add Member
-          </button>
-          <button 
-            className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-[#0A0A0A] text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-xl shadow-gray-100 hover:bg-gray-800 transition-all active:scale-95"
-            onClick={() => setShowIssueBook(true)}
-          >
-            Issue Book
-          </button>
+          {checkPermission('CAN_MANAGE_MEMBERS') ? (
+            <button
+              className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-[#4F39F6] text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-xl shadow-indigo-100 hover:bg-indigo-700 transition-all active:scale-95"
+              onClick={() => setShowAddMember(true)}
+            >
+              <UserPlus className="h-4 w-4" />
+              Add Member
+            </button>
+          ) : (
+            <div className="flex-1 sm:flex-none px-6 py-2.5 bg-gray-100 text-gray-400 rounded-xl text-sm font-bold text-center cursor-not-allowed">
+              Add Member (Restricted)
+            </div>
+          )}
+
+          {checkPermission('CAN_MANAGE_ISSUES') ? (
+            <button 
+              className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-[#0A0A0A] text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-xl shadow-gray-100 hover:bg-gray-800 transition-all active:scale-95"
+              onClick={() => setShowIssueBook(true)}
+            >
+              Issue Book
+            </button>
+          ) : (
+            <div className="flex-1 sm:flex-none px-6 py-2.5 bg-gray-100 text-gray-400 rounded-xl text-sm font-bold text-center cursor-not-allowed">
+              Issue Book (Restricted)
+            </div>
+          )}
         </div>
       </div>
 
