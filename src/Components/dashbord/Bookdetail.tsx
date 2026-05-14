@@ -109,8 +109,16 @@ const BookDetails: React.FC<Props> = ({ onClose, book }) => {
             <p className="font-semibold">{book.shelfNumber || "N/A"}</p>
           </div>
           <div>
-            <p className="text-sm text-gray-500">Quantity</p>
+            <p className="text-sm text-gray-500">Total Quantity</p>
             <p className="font-semibold">{book.quantity || 1}</p>
+          </div>
+          <div>
+            <p className="text-sm text-gray-500">Damaged Copies</p>
+            <p className="font-semibold text-orange-600">{book.damagedQuantity || 0}</p>
+          </div>
+          <div>
+            <p className="text-sm text-gray-500">Lost Copies</p>
+            <p className="font-semibold text-red-600">{book.lostQuantity || 0}</p>
           </div>
           <div>
             <p className="text-sm text-gray-500">Edition</p>

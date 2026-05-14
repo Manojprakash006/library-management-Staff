@@ -4,6 +4,8 @@ import {
   fetchBooksAddedTodayList,
   fetchRecentActivities,
   fetchRackDistribution,
+  fetchMembers,
+  issueBook,
 } from "../features/dashboard/dashboardThunks";
 import type { StatCardsResponse } from "../features/dashboard/dashboardService";
 
@@ -11,6 +13,8 @@ interface DashboardState extends StatCardsResponse {
   booksAddedToday: any[];
   recentActivities: any[];
   rackDistribution: any[];
+  books: any[] | null;
+  members: any[] | null;
   isLoading: boolean;
   error: string | null;
 }
@@ -19,10 +23,14 @@ const initialState: DashboardState = {
   totalBooks: 0,
   availableBooks: 0,
   issuedBooks: 0,
+  damagedBooks: 0,
+  lostBooks: 0,
   todayBookAdded: 0,
   booksAddedToday: [],
   recentActivities: [],
   rackDistribution: [],
+  books: null,
+  members: null,
   isLoading: false,
   error: null,
 };
@@ -48,6 +56,8 @@ const dashboardSlice = createSlice({
         state.totalBooks = action.payload.totalBooks;
         state.availableBooks = action.payload.availableBooks;
         state.issuedBooks = action.payload.issuedBooks;
+        state.damagedBooks = action.payload.damagedBooks;
+        state.lostBooks = action.payload.lostBooks;
         state.todayBookAdded = action.payload.todayBookAdded;
       })
       .addCase(fetchStatCards.rejected, (state, action) => {
@@ -90,6 +100,31 @@ const dashboardSlice = createSlice({
         state.rackDistribution = action.payload;
       })
       .addCase(fetchRackDistribution.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      })
+      // Fetch Members
+      .addCase(fetchMembers.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchMembers.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.members = action.payload.data || action.payload;
+      })
+      .addCase(fetchMembers.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      })
+      // Issue Book
+      .addCase(issueBook.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(issueBook.fulfilled, (state) => {
+        state.isLoading = false;
+      })
+      .addCase(issueBook.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string;
       });

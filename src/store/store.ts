@@ -13,6 +13,8 @@ import myContributionReducer from './slices/myContributionSlice';
 import myProfileReducer from './slices/myProfileSlice';
 import notificationsReducer from './slices/notificationsSlice';
 import libraryInfoReducer from './slices/libraryInfoSlice';
+import issueBooksReducer from './slices/issueBooksSlice';
+import membersReducer from './slices/membersSlice';
 
 export const store = configureStore({
   reducer: {
@@ -30,6 +32,8 @@ export const store = configureStore({
     myProfile: myProfileReducer,
     notifications: notificationsReducer,
     libraryInfo: libraryInfoReducer,
+    issueBooks: issueBooksReducer,
+    members: membersReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
