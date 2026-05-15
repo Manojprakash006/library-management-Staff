@@ -142,86 +142,130 @@ const Dashboard: React.FC = () => {
     }
   };
 
-  return (
+  const formatDuration = (minutes: number) => {
+    if (!minutes) return '0m';
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    return h > 0 ? `${h}h ${m}m` : `${m}m`;
+  };
 
+  return (
     <div className="p-6 bg-gray-100 min-h-screen" style={{ fontFamily: FONT.f1 }}>
       
       {/* Attendance Control Card */}
-      <div className="mb-6 bg-white p-6 rounded-2xl border border-purple-100 shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
-        <div className="flex items-center gap-4">
-          <div className="h-12 w-12 rounded-xl bg-purple-50 flex items-center justify-center">
-            <img src="src/assets/activity/Container (1).png" className="w-8 h-8" />
+      <div className="mb-6 bg-white p-6 rounded-2xl border border-purple-100 shadow-sm">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+          <div className="flex items-center gap-4">
+            <div className="h-14 w-14 rounded-2xl bg-purple-50 flex items-center justify-center border border-purple-100">
+              <img src="src/assets/activity/Container (1).png" className="w-8 h-8" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-gray-800">Good Day, {profile?.fullName || user?.fullName || 'Staff'}!</h2>
+              <div className="flex items-center gap-2 mt-1">
+                <span className={`h-2 w-2 rounded-full ${attendanceStatus === 'checked-in' ? 'bg-green-500 animate-pulse' : attendanceStatus === 'on-break' ? 'bg-orange-500' : 'bg-gray-300'}`}></span>
+                <p className="text-sm font-medium text-gray-500">
+                  {attendanceStatus === 'checked-in' ? 'Currently Working' : 
+                   attendanceStatus === 'on-break' ? 'Currently on Break' :
+                   attendanceStatus === 'checked-out' ? 'Shift Completed' : 
+                   'Not Clocked In'}
+                </p>
+                {todayRecord && (
+                   <span className="text-xs text-gray-400 font-normal">
+                     • {todayRecord.status === 'Late' ? 'Late Arrival' : 'On Time'}
+                   </span>
+                )}
+              </div>
+            </div>
           </div>
-          <div>
-            <h2 className="text-lg font-bold text-gray-800">Good Day, {profile?.fullName || user?.fullName || 'Staff'}!</h2>
-            <p className="text-sm text-gray-500">
-              {attendanceStatus === 'checked-in' ? 'You are currently working.' : 
-               attendanceStatus === 'on-break' ? 'You are currently on break.' :
-               attendanceStatus === 'checked-out' ? 'You have finished your shift today.' : 
-               'Please clock in to start your work.'}
-            </p>
-          </div>
-        </div>
 
-        <div className="flex gap-3">
-          {attendanceStatus === 'none' && (
-            <button
-              onClick={() => handleAttendanceAction('check-in')}
-              disabled={attendanceLoading}
-              className="px-8 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-purple-200 disabled:opacity-50"
-            >
-              {attendanceLoading ? '...' : 'Clock In'}
-            </button>
-          )}
+          <div className="flex flex-wrap gap-3">
+            {attendanceStatus === 'none' && (
+              <button
+                onClick={() => handleAttendanceAction('check-in')}
+                disabled={attendanceLoading}
+                className="px-8 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-purple-100 transition-all active:scale-95 disabled:opacity-50"
+              >
+                {attendanceLoading ? '...' : 'Clock In Now'}
+              </button>
+            )}
 
-          {attendanceStatus === 'checked-in' && (
-            <>
-              {(typeof profile?.shift === 'object' && profile.shift.teaBreakDuration > 0) && (
+            {attendanceStatus === 'checked-in' && (
+              <>
                 <button
                   onClick={() => handleAttendanceAction('break-start', 'Tea')}
                   disabled={attendanceLoading}
-                  className="px-5 py-2.5 bg-orange-100 text-orange-700 hover:bg-orange-200 rounded-xl text-xs font-bold border border-orange-200 disabled:opacity-50 transition-all active:scale-95"
+                  className="px-5 py-3 bg-orange-50 text-orange-700 hover:bg-orange-100 rounded-xl text-xs font-bold border border-orange-200 transition-all active:scale-95 disabled:opacity-50"
                 >
                   Tea Break
                 </button>
-              )}
-              {(typeof profile?.shift === 'object' && profile.shift.lunchDuration > 0) && (
                 <button
                   onClick={() => handleAttendanceAction('break-start', 'Lunch')}
                   disabled={attendanceLoading}
-                  className="px-5 py-2.5 bg-blue-100 text-blue-700 hover:bg-blue-200 rounded-xl text-xs font-bold border border-blue-200 disabled:opacity-50 transition-all active:scale-95"
+                  className="px-5 py-3 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-xl text-xs font-bold border border-blue-200 transition-all active:scale-95 disabled:opacity-50"
                 >
                   Lunch Break
                 </button>
-              )}
+                <button
+                  onClick={() => handleAttendanceAction('check-out')}
+                  disabled={attendanceLoading}
+                  className="px-6 py-3 bg-red-500 hover:bg-red-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-red-100 transition-all active:scale-95 disabled:opacity-50"
+                >
+                  Clock Out
+                </button>
+              </>
+            )}
+
+            {attendanceStatus === 'on-break' && (
               <button
-                onClick={() => handleAttendanceAction('check-out')}
+                onClick={() => handleAttendanceAction('break-end')}
                 disabled={attendanceLoading}
-                className="px-6 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-red-200 disabled:opacity-50"
+                className="px-8 py-3 bg-green-600 hover:bg-green-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-green-100 transition-all active:scale-95 disabled:opacity-50"
               >
-                Clock Out
+                Resume Work
               </button>
-            </>
-          )}
+            )}
 
-          {attendanceStatus === 'on-break' && (
-            <button
-              onClick={() => handleAttendanceAction('break-end')}
-              disabled={attendanceLoading}
-              className="px-8 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-green-200 disabled:opacity-50"
-            >
-              Break In (Resume)
-            </button>
-          )}
-
-          {attendanceStatus === 'checked-out' && (
-            <div className="bg-green-50 text-green-700 px-6 py-2.5 rounded-xl text-sm font-bold border border-green-100 flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-green-500 animate-pulse"></span>
-              Shift Completed
-            </div>
-          )}
+            {attendanceStatus === 'checked-out' && (
+              <div className="bg-green-50 text-green-700 px-6 py-3 rounded-xl text-sm font-bold border border-green-100 flex items-center gap-2">
+                <CheckCircle className="w-4 h-4" />
+                Shift Completed
+              </div>
+            )}
+          </div>
         </div>
+
+        {todayRecord && (
+          <div className="mt-6 pt-6 border-t border-gray-50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="flex flex-col">
+              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Check In Time</span>
+              <span className="text-sm font-bold text-gray-700">{todayRecord.checkInTime ? new Date(todayRecord.checkInTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '--:--'}</span>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Break Duration</span>
+              <span className="text-sm font-bold text-orange-600">{formatDuration(todayRecord.breakDuration)}</span>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Work Duration</span>
+              <div className="flex items-center gap-3">
+                <span className="text-sm font-bold text-purple-700">{formatDuration(todayRecord.workDuration)}</span>
+                <div className="flex-1 max-w-[100px] h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-purple-500 transition-all duration-1000" 
+                    style={{ width: `${Math.min(100, (todayRecord.workDuration / 480) * 100)}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Shift Hours</span>
+              <span className="text-sm font-bold text-gray-500">
+                {(profile?.shift as any)?.startTime || '09:00 AM'} - {(profile?.shift as any)?.endTime || '06:00 PM'}
+              </span>
+            </div>
+          </div>
+        )}
       </div>
+
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 
