@@ -72,5 +72,14 @@ export const API_END_POINTS = {
     Read: "/library/members/notifications/:id/read",
     markallread: "/library/members/notifications/mark-all-read",
     subscribePush: "/library/members/notifications/subscribe-push",
+  },
+
+  payment: {
+    lostdamage: "/library/payments/fines/create",
+    cashpayment: "/library/payments/fines/:id/pay",
+    getall: "/library/payments/fines/member/:memberId",
+    getAll: "/library/payments/fines",
+    update: "/library/payments/fines/:id/update",
+    delete: "/library/payments/fines/:id/delete",
   }
 };

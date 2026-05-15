@@ -70,6 +70,13 @@ class Client {
       approve: (id: string) => httpClient.update(API_END_POINTS.bookRequests.approve.replace(":id", id), {}),
       reject: (id: string) => httpClient.update(API_END_POINTS.bookRequests.reject.replace(":id", id), {}),
     },
+
+    payment: {
+      getMemberFines: (memberId: string, params?: any) => httpClient.get(API_END_POINTS.payment.getall.replace(":memberId", memberId), params),
+      getAllFines: (params?: any) => httpClient.get(API_END_POINTS.payment.getAll, params),
+      createFine: (data: any) => httpClient.post(API_END_POINTS.payment.lostdamage, data),
+      payFine: (id: string, data: any) => httpClient.post(API_END_POINTS.payment.cashpayment.replace(":id", id), data),
+    },
   };
 }
 
