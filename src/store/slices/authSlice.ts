@@ -10,7 +10,7 @@ interface AuthState {
 }
 
 const initialState: AuthState = {
-  user: null,
+  user: JSON.parse(localStorage.getItem("staffUser") || "null"),
   isLoading: false,
   error: null,
   token: localStorage.getItem("staffToken"),
@@ -47,6 +47,14 @@ const authSlice = createSlice({
         state.isLoading = false;
         state.user = action.payload.user;
         state.token = action.payload.token;
+        if (action.payload.user) {
+          localStorage.setItem("staffUser", JSON.stringify(action.payload.user));
+          const id = action.payload.user._id || action.payload.user.id;
+          if (id) {
+            localStorage.setItem("staffId", id);
+            localStorage.setItem("userId", id);
+          }
+        }
       })
       .addCase(login.rejected, (state, action) => {
         state.isLoading = false;
@@ -55,6 +63,9 @@ const authSlice = createSlice({
       .addCase(logout.fulfilled, (state) => {
         state.user = null;
         state.token = null;
+        localStorage.removeItem("staffUser");
+        localStorage.removeItem("staffId");
+        localStorage.removeItem("userId");
       });
   },
 });
