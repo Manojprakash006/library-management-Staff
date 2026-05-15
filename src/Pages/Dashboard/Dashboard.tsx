@@ -15,6 +15,7 @@ import rackIcon from "../../assets/dashbordicon/RackIcon.png";
 import { fetchMyProfile } from "../../store/features/myProfile/myProfileThunks";
 import httpClient from "../../api/httpClient";
 import toast from "react-hot-toast";
+import { CheckCircle, Clock, Coffee, Utensils } from "lucide-react";
 
 const Dashboard: React.FC = () => {
   const [openBookDetails, setOpenBookDetails] = useState(false);
@@ -64,10 +65,13 @@ const Dashboard: React.FC = () => {
       if (record) {
         if (record.checkOutTime) {
           setAttendanceStatus('checked-out');
-        } else if (record.breakStartTime && !record.breakEndTime) {
-          setAttendanceStatus('on-break');
         } else {
-          setAttendanceStatus('checked-in');
+          const activeBreak = record.breaks?.find((b: any) => !b.endTime);
+          if (activeBreak) {
+            setAttendanceStatus('on-break');
+          } else {
+            setAttendanceStatus('checked-in');
+          }
         }
       } else {
         setAttendanceStatus('none');
@@ -165,7 +169,7 @@ const Dashboard: React.FC = () => {
                 <span className={`h-2 w-2 rounded-full ${attendanceStatus === 'checked-in' ? 'bg-green-500 animate-pulse' : attendanceStatus === 'on-break' ? 'bg-orange-500' : 'bg-gray-300'}`}></span>
                 <p className="text-sm font-medium text-gray-500">
                   {attendanceStatus === 'checked-in' ? 'Currently Working' : 
-                   attendanceStatus === 'on-break' ? 'Currently on Break' :
+                   attendanceStatus === 'on-break' ? (todayRecord?.breaks?.find((b: any) => !b.endTime)?.breakType === 'Tea' ? 'Currently on Break' : 'Currently on Lunch') :
                    attendanceStatus === 'checked-out' ? 'Shift Completed' : 
                    'Not Clocked In'}
                 </p>
@@ -191,20 +195,26 @@ const Dashboard: React.FC = () => {
 
             {attendanceStatus === 'checked-in' && (
               <>
-                <button
-                  onClick={() => handleAttendanceAction('break-start', 'Tea')}
-                  disabled={attendanceLoading}
-                  className="px-5 py-3 bg-orange-50 text-orange-700 hover:bg-orange-100 rounded-xl text-xs font-bold border border-orange-200 transition-all active:scale-95 disabled:opacity-50"
-                >
-                  Tea Break
-                </button>
-                <button
-                  onClick={() => handleAttendanceAction('break-start', 'Lunch')}
-                  disabled={attendanceLoading}
-                  className="px-5 py-3 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-xl text-xs font-bold border border-blue-200 transition-all active:scale-95 disabled:opacity-50"
-                >
-                  Lunch Break
-                </button>
+                {!todayRecord?.breaks?.some((b: any) => b.breakType === 'Tea') && (
+                  <button
+                    onClick={() => handleAttendanceAction('break-start', 'Tea')}
+                    disabled={attendanceLoading}
+                    className="px-5 py-3 bg-orange-50 text-orange-700 hover:bg-orange-100 rounded-xl text-xs font-bold border border-orange-200 transition-all active:scale-95 disabled:opacity-50 flex items-center gap-2"
+                  >
+                    <Coffee className="w-4 h-4" />
+                    Break In
+                  </button>
+                )}
+                {!todayRecord?.breaks?.some((b: any) => b.breakType === 'Lunch') && (
+                  <button
+                    onClick={() => handleAttendanceAction('break-start', 'Lunch')}
+                    disabled={attendanceLoading}
+                    className="px-5 py-3 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-xl text-xs font-bold border border-blue-200 transition-all active:scale-95 disabled:opacity-50 flex items-center gap-2"
+                  >
+                    <Utensils className="w-4 h-4" />
+                    Lunch In
+                  </button>
+                )}
                 <button
                   onClick={() => handleAttendanceAction('check-out')}
                   disabled={attendanceLoading}
@@ -219,9 +229,19 @@ const Dashboard: React.FC = () => {
               <button
                 onClick={() => handleAttendanceAction('break-end')}
                 disabled={attendanceLoading}
-                className="px-8 py-3 bg-green-600 hover:bg-green-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-green-100 transition-all active:scale-95 disabled:opacity-50"
+                className="px-8 py-3 bg-green-600 hover:bg-green-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-green-100 transition-all active:scale-95 disabled:opacity-50 flex items-center gap-2"
               >
-                Resume Work
+                {todayRecord?.breaks?.find((b: any) => !b.endTime)?.breakType === 'Lunch' ? (
+                  <>
+                    <Utensils className="w-4 h-4" />
+                    Lunch Out
+                  </>
+                ) : (
+                  <>
+                    <Coffee className="w-4 h-4" />
+                    Break Out
+                  </>
+                )}
               </button>
             )}
 
