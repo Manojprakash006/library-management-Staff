@@ -1,23 +1,28 @@
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, BookOpen, Library, LayoutGrid, Activity, BarChart3, User, PlusCircle, Users, ClipboardList } from "lucide-react";
+import { LayoutDashboard, BookOpen, Library, LayoutGrid, Activity, BarChart3, User, PlusCircle, Users, ClipboardList, Calendar, CreditCard } from "lucide-react";
 import { FONT, COLORS } from "../../constant/Constant";
 import IssueBook from "../../Components/IssueBook/IssueBook";
 import { useState } from "react";
+import { usePermissions } from "../../hooks/usePermissions";
 
 const navItems = [
   { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
   { name: "Books", path: "/books", icon: BookOpen },
   { name: "Issued", path: "/issued", icon: ClipboardList },
   { name: "Members", path: "/members", icon: Users },
+  { name: "Payments", path: "/payments", icon: CreditCard },
   { name: "Reading", path: "/reading", icon: Library },
   { name: "Racks", path: "/racks", icon: LayoutGrid },
   { name: "Activity", path: "/activity", icon: Activity },
+  { name: "Requests", path: "/requests", icon: ClipboardList },
+  { name: "Leaves", path: "/leaves", icon: Calendar },
   { name: "Analytics", path: "/analytics", icon: BarChart3 },
   { name: "Profile", path: "/profile", icon: User },
 ];
 
 const Navbar = () => {
   const [showIssueModal, setShowIssueModal] = useState(false);
+  const { checkPermission } = usePermissions();
 
   return (
     <div
@@ -55,16 +60,18 @@ const Navbar = () => {
               );
             })}
 
-            <button
-              onClick={() => setShowIssueModal(true)}
-              className="flex items-center justify-center gap-1 sm:gap-2 
-                  px-2 sm:px-1 md:px-4 py-2 rounded-full
-                  text-[9px] sm:text-[10px] md:text-sm font-bold
-                  shrink-0 bg-[#0A0A0A] text-white hover:bg-gray-800 transition-all shadow-md ml-2"
-            >
-              <PlusCircle className="h-4 w-4 sm:h-5 sm:w-5 md:h-5 md:w-5" />
-              <span className="hidden sm:inline">Issue</span>
-            </button>
+            {checkPermission('CAN_MANAGE_ISSUES') && (
+              <button
+                onClick={() => setShowIssueModal(true)}
+                className="flex items-center justify-center gap-1 sm:gap-2 
+                    px-2 sm:px-1 md:px-4 py-2 rounded-full
+                    text-[9px] sm:text-[10px] md:text-sm font-bold
+                    shrink-0 bg-[#0A0A0A] text-white hover:bg-gray-800 transition-all shadow-md ml-2"
+              >
+                <PlusCircle className="h-4 w-4 sm:h-5 sm:w-5 md:h-5 md:w-5" />
+                <span className="hidden sm:inline">Issue</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

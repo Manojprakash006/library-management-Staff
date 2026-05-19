@@ -38,10 +38,10 @@ const Profile: React.FC = () => {
       { icon: "Icon (1).png", label: "Email", value: profile.email || "N/A" },
       { icon: "Icon (5).png", label: "Qualification", value: profile.qualification || "N/A" },
       { icon: "Icon (2).png", label: "Phone", value: profile.phone || "N/A" },
-      { icon: "Icon (6).png", label: "Department", value: profile.department || "N/A" },
+      { icon: "Icon (6).png", label: "Designation", value: profile.designation || "Staff" },
       { icon: "Icon (3).png", label: "Address", value: profile.address || "N/A" },
       { icon: "Icon (7).png", label: "Shift", value: profile.shift || "N/A" },
-      { icon: "Icon (4).png", label: "Emergency Contact", value: profile.emergencyContact || "N/A" },
+      { icon: "Icon (4).png", label: "ID Proof", value: `${profile.idProofType || 'ID'}: ${profile.idProofNumber || 'N/A'}` },
       { icon: "Icon (8).png", label: "Join Date", value: formatDate(profile.joinDate) },
     ];
   }, [profile]);
@@ -90,16 +90,21 @@ const Profile: React.FC = () => {
           <div className="flex flex-col items-center justify-center py-6">
             <div className="relative">
               <div
-                className="w-20 h-20 rounded-full flex items-center justify-center font-bold text-white"
+                className="w-24 h-24 rounded-full flex items-center justify-center font-bold text-white overflow-hidden border-4 border-purple-50 shadow-inner"
                 style={{ background: `linear-gradient(90deg, ${COLORS.header.h1} 0%, ${COLORS.header.h2} 50%, ${COLORS.header.h3} 100%)` }}>
-                  {getInitials(profile.fullName)}
+                  {profile.photoUrl ? (
+                    <img src={profile.photoUrl} alt={profile.fullName} className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="text-2xl">{getInitials(profile.fullName)}</span>
+                  )}
               </div>
             </div>
 
-            <h3 className="mt-4 font-semibold">{profile.fullName}</h3>
-            <p className="text-sm text-gray-500">{profile.staffId}</p>
+            <h3 className="mt-4 font-bold text-lg">{profile.fullName}</h3>
+            <p className="text-xs text-purple-600 font-bold uppercase tracking-wider">{profile.designation || 'Staff'}</p>
+            <p className="text-xs text-gray-400 mt-1">{profile.staffId}</p>
 
-            <span className={`mt-2 text-white text-xs px-3 py-1 rounded-full ${profile.status === 'Active' ? 'bg-green-500' : 'bg-gray-500'}`}>
+            <span className={`mt-3 text-white text-[10px] font-bold px-3 py-1 rounded-full ${profile.status === 'Active' ? 'bg-green-500' : 'bg-gray-500'}`}>
               {profile.status || "Unknown"}
             </span>
           </div>

@@ -13,6 +13,7 @@ import ReturnBook from "../../Components/ReturnBook/ReturnBook";
 import { CheckCircle, Search, Filter, BookOpen } from "lucide-react";
 import { socketService } from "../../api/socketService";
 import { COLORS, FONT } from "../../constant/Constant";
+import { usePermissions } from "../../hooks/usePermissions";
 
 const IssuedBooks: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -21,6 +22,7 @@ const IssuedBooks: React.FC = () => {
   const { members } = useSelector((state: RootState) => state.members);
   const [issueModal, setIssueModal] = useState(false);
   const [returnModal, setReturnModal] = useState(false);
+  const { checkPermission } = usePermissions();
   const [activeTab, setActiveTab] = useState<'Active' | 'Returned' | 'Damaged' | 'Lost'>('Active');
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -130,14 +132,22 @@ const IssuedBooks: React.FC = () => {
         </div>
 
         <div className="flex gap-3 w-full sm:w-auto">
-          <button className="flex-1 sm:flex-none bg-green-600 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-xl shadow-green-100 hover:bg-green-700 transition-all active:scale-95"
-            onClick={() => setReturnModal(true)}>
-            + Return Book
-          </button>
-          <button className="flex-1 sm:flex-none bg-[#0A0A0A] text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-xl shadow-gray-100 hover:bg-gray-800 transition-all active:scale-95"
-            onClick={() => setIssueModal(true)}>
-            + Issue Book
-          </button>
+          {checkPermission('CAN_MANAGE_ISSUES') ? (
+            <>
+              <button className="flex-1 sm:flex-none bg-green-600 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-xl shadow-green-100 hover:bg-green-700 transition-all active:scale-95"
+                onClick={() => setReturnModal(true)}>
+                + Return Book
+              </button>
+              <button className="flex-1 sm:flex-none bg-[#0A0A0A] text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-xl shadow-gray-100 hover:bg-gray-800 transition-all active:scale-95"
+                onClick={() => setIssueModal(true)}>
+                + Issue Book
+              </button>
+            </>
+          ) : (
+            <div className="flex-1 sm:flex-none bg-gray-100 text-gray-400 px-6 py-2.5 rounded-xl text-xs font-bold border border-gray-200 flex items-center justify-center">
+              Action Restricted (Circulation Only)
+            </div>
+          )}
         </div>
       </div>
 
@@ -165,9 +175,10 @@ const IssuedBooks: React.FC = () => {
                 <th className="py-4 px-6">Due Date</th>
                 <th className="py-4 px-6">Type</th>
                 <th className="py-4 px-6">Overdue Fine</th>
-                <th className="py-4 px-6">Condition Fine</th>
+                {activeTab !== 'Active' && <th className="py-4 px-6">Condition Fine</th>}
                 {activeTab !== 'Active' && <th className="py-4 px-6">Returned On</th>}
                 {activeTab !== 'Active' && <th className="py-4 px-6">Condition</th>}
+                {(activeTab === 'Damaged' || activeTab === 'Lost') && <th className="py-4 px-6">Reason / Remarks</th>}
                 <th className="py-4 px-6">Status</th>
                 {activeTab === 'Active' && <th className="py-4 px-6 text-center">Action</th>}
               </tr>
@@ -194,20 +205,37 @@ const IssuedBooks: React.FC = () => {
                     <td className="py-4 px-6">
                       {(issue.overdueFine || 0) > 0 ? <span className="font-bold text-red-600">₹{issue.overdueFine}</span> : <span className="text-gray-300">-</span>}
                     </td>
-                    <td className="py-4 px-6">
-                      {(issue.conditionFine || 0) > 0 ? <span className="font-bold text-orange-600">₹{issue.conditionFine}</span> : <span className="text-gray-300">-</span>}
-                    </td>
-                    {activeTab !== 'Active' && <td className="py-4 px-6 text-gray-500 font-medium">{formatDate(issue.returnDate)}</td>}
                     {activeTab !== 'Active' && (
-                      <td className="py-4 px-6">
-                        <span className={`text-[10px] font-bold uppercase px-2 py-1 rounded-md ${
-                          issue.condition === 'Lost' ? 'bg-red-100 text-red-600' :
-                          issue.condition === 'Damaged' ? 'bg-orange-100 text-orange-600' :
-                          'bg-green-100 text-green-600'
-                        }`}>
-                          {issue.condition || 'Good'}
-                        </span>
-                      </td>
+                      <>
+                        <td className="py-4 px-6">
+                          {(issue.conditionFine || 0) > 0 ? (
+                            <span className="font-bold text-orange-600">₹{issue.conditionFine}</span>
+                          ) : (
+                            <span className="text-gray-300">-</span>
+                          )}
+                        </td>
+                        <td className="py-4 px-6 text-gray-500 font-medium">{formatDate(issue.returnDate)}</td>
+                        <td className="py-4 px-6">
+                          <span className={`text-[10px] font-bold uppercase px-2 py-1 rounded-md border ${
+                            issue.condition === 'Lost' ? 'bg-red-100 text-red-600 border-red-200' :
+                            issue.condition === 'Damaged' ? 'bg-orange-100 text-orange-600 border-orange-200' :
+                            'bg-green-100 text-green-700 border-green-200'
+                          }`}>
+                            {issue.condition || 'Good'}
+                          </span>
+                        </td>
+                        {(activeTab === 'Damaged' || activeTab === 'Lost') && (
+                          <td className="py-4 px-6 max-w-[200px]">
+                            {issue.remarks ? (
+                              <div className="text-[11px] text-gray-600 bg-gray-50 p-2 rounded-lg border border-gray-100 break-words line-clamp-2" title={issue.remarks}>
+                                {issue.remarks}
+                              </div>
+                            ) : (
+                              <span className="text-gray-300 italic text-[11px]">No reason</span>
+                            )}
+                          </td>
+                        )}
+                      </>
                     )}
                     <td className="py-4 px-6">
                       <span className={`px-3 py-1 text-[10px] font-bold uppercase rounded-full ${status.color}`}>
@@ -226,7 +254,7 @@ const IssuedBooks: React.FC = () => {
               })}
               {issues.length === 0 && !issuesLoading && (
                 <tr>
-                  <td colSpan={10} className="py-20 text-center">
+                  <td colSpan={11} className="py-20 text-center">
                     <div className="flex flex-col items-center opacity-30">
                       <BookOpen className="h-12 w-12 mb-3" />
                       <p className="text-sm font-bold uppercase tracking-widest">No issue records found</p>

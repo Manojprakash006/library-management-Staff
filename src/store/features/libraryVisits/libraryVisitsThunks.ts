@@ -13,6 +13,18 @@ export const fetchTodaysVisitors = createAsyncThunk<LibraryVisit[], void>(
   }
 );
 
+export const fetchVisitsByDate = createAsyncThunk<LibraryVisit[], string>(
+  'libraryVisits/fetchVisitsByDate',
+  async (date, { rejectWithValue }) => {
+    try {
+      const visits = await libraryVisitsService.fetchVisitsByDate(date);
+      return visits;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to fetch visitors for ' + date);
+    }
+  }
+);
+
 export const checkInMember = createAsyncThunk<any, {
   memberId: string;
   purpose?: string;

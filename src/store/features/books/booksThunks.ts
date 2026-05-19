@@ -36,3 +36,13 @@ export const fetchCategories = createAsyncThunk<string[], void>(
     }
   }
 );
+export const fetchBookCopies = createAsyncThunk<any, string>(
+  'books/fetchBookCopies',
+  async (id, { rejectWithValue }) => {
+    try {
+      return await booksService.fetchBookCopies(id);
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to fetch book copies');
+    }
+  }
+);

@@ -30,6 +30,7 @@ export const API_END_POINTS = {
     delete: "/library/books/books/:id",
     getReviews: "/library/books/books/reviews/:bookId",
     categories: "/library/books/books/categories/all",
+    getCopies: "/library/books/books/:id/copies",
   },
 
   members: {
@@ -48,6 +49,17 @@ export const API_END_POINTS = {
     return: "/library/issues/issues/:id/return",
     delete: "/library/issues/issues/:id",
   },
+  
+  bookRequests: {
+    getAll: "/library/requests/requests",
+    getById: "/library/requests/requests/:id",
+    getPending: "/library/requests/requests/count/pending",
+    create: "/library/requests/requests",
+    update: "/library/requests/requests/:id",
+    delete: "/library/requests/requests/:id",
+    approve: "/library/requests/requests/:id/approve",
+    reject: "/library/requests/requests/:id/reject",
+  },
 
   racks: {
     getAll: "/library/books/racks",
@@ -60,5 +72,14 @@ export const API_END_POINTS = {
     Read: "/library/members/notifications/:id/read",
     markallread: "/library/members/notifications/mark-all-read",
     subscribePush: "/library/members/notifications/subscribe-push",
+  },
+
+  payment: {
+    lostdamage: "/library/payments/fines/create",
+    cashpayment: "/library/payments/fines/:id/pay",
+    getall: "/library/payments/fines/member/:memberId",
+    getAll: "/library/payments/fines",
+    update: "/library/payments/fines/:id/update",
+    delete: "/library/payments/fines/:id/delete",
   }
 };

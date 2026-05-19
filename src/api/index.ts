@@ -59,6 +59,24 @@ class Client {
     notifications: {
       subscribePush: (subscription: any) => httpClient.post(API_END_POINTS.Notifications.subscribePush, subscription),
     },
+    
+    bookRequests: {
+      getAll: (params?: any) => httpClient.get(API_END_POINTS.bookRequests.getAll, params),
+      getById: (id: string) => httpClient.get(API_END_POINTS.bookRequests.getById.replace(":id", id)),
+      getPending: () => httpClient.get(API_END_POINTS.bookRequests.getPending),
+      create: (data: any) => httpClient.post(API_END_POINTS.bookRequests.create, data),
+      update: (id: string, data: any) => httpClient.update(API_END_POINTS.bookRequests.update.replace(":id", id), data),
+      delete: (id: string) => httpClient.delete(API_END_POINTS.bookRequests.delete.replace(":id", id)),
+      approve: (id: string) => httpClient.update(API_END_POINTS.bookRequests.approve.replace(":id", id), {}),
+      reject: (id: string) => httpClient.update(API_END_POINTS.bookRequests.reject.replace(":id", id), {}),
+    },
+
+    payment: {
+      getMemberFines: (memberId: string, params?: any) => httpClient.get(API_END_POINTS.payment.getall.replace(":memberId", memberId), params),
+      getAllFines: (params?: any) => httpClient.get(API_END_POINTS.payment.getAll, params),
+      createFine: (data: any) => httpClient.post(API_END_POINTS.payment.lostdamage, data),
+      payFine: (id: string, data: any) => httpClient.post(API_END_POINTS.payment.cashpayment.replace(":id", id), data),
+    },
   };
 }
 

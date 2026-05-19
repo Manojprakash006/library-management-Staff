@@ -12,7 +12,7 @@ export interface LibraryVisit {
   timeIn: string;
   timeOut: string;
   purpose: string;
-  bookId: string;
+  bookIds: string[];
   notes: string;
   isActive: boolean;
   createdAt: string;
@@ -21,6 +21,11 @@ export interface LibraryVisit {
 
 const fetchTodaysVisitors = async (): Promise<LibraryVisit[]> => {
   const response = await httpClient.get(API_END_POINTS.dashboard.todaysVisitors);
+  return response.data?.data || [];
+};
+
+const fetchVisitsByDate = async (date: string): Promise<LibraryVisit[]> => {
+  const response = await httpClient.get(`/library/members/library-visits/by-date?date=${date}`);
   return response.data?.data || [];
 };
 
@@ -44,6 +49,7 @@ const checkOutMember = async (data: {
 
 const libraryVisitsService = {
   fetchTodaysVisitors,
+  fetchVisitsByDate,
   checkInMember,
   checkOutMember,
 };

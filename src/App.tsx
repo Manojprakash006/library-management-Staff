@@ -14,6 +14,9 @@ import Profile from './Pages/Profile/Profile'
 import Notifications from './Pages/Notifications/Notifications'
 import Members from './Pages/Members/Members'
 import IssuedBooks from './Pages/Issued/IssuedBooks'
+import LeaveManagement from './Pages/LeaveManagement/LeaveManagement'
+import BooksRequest from './Pages/Requests/BooksRequest'
+import Payment from './Pages/Payment/Payment'
 
 const AppContent = () => {
   const { user, token } = useSelector((state: RootState) => state.auth);
@@ -35,6 +38,9 @@ const AppContent = () => {
         <Route path="notifications" element={<Notifications />} />
         <Route path="members" element={<Members />} />
         <Route path="issued" element={<IssuedBooks />} />
+        <Route path="leaves" element={<LeaveManagement />} />
+        <Route path="requests" element={<BooksRequest />} />
+        <Route path="payments" element={<Payment />} />
       </Route>
       <Route path="/login" element={!isAuthenticated ? <Login /> : <Navigate to="/dashboard" replace />} />
     </Routes>
