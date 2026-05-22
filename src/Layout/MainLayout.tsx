@@ -81,7 +81,7 @@ const MainLayout = () => {
       </div>
 
     
-      <div className="pt-32 overflow-x-hidden">
+      <div className="pt-[140px] overflow-x-hidden">
         <Outlet />
       </div>
     </div>
